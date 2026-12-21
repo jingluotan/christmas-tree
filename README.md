@@ -1,16 +1,45 @@
-# Everlight
+<p align="center">
+  <a href="https://jingluoyun-design.github.io/"><img src="docs/media/jingluoyun.png" width="88" height="88" alt="鲸落云 · Jingluoyun Design"></a>
+</p>
+<p align="center"><a href="https://jingluoyun-design.github.io/"><strong>鲸落云设计 · Jingluoyun Design</strong></a></p>
 
-Make a Christmas tree out of light. Hide photos among the branches, write a card in English or Chinese, and send it with music. Recipients can open the tree with a hand gesture, a mouse, or a touch screen.
+<h1 align="center">Everlight</h1>
 
-**[Open the studio](https://jingluotan.github.io/everlight/)** · [Watch the demo](docs/media/everlight-demo.mp4) · [Publish a gift](#share-your-own-gifts-as-a-link) · [Noncommercial license](LICENSE)
+<p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
 
-[![Everlight demo](docs/media/everlight-demo.gif)](docs/media/everlight-demo.mp4)
+<p align="center">Tuck photos into a tree made of light. Open your hand to scatter the branches and reveal the pictures.</p>
 
-Create on a **desktop**. View and interact on **Windows, macOS, iOS, or Android**. Camera controls are optional.
+<p align="center">
+  <a href="https://jingluotan.github.io/everlight/"><strong>Open the studio</strong></a> &nbsp;·&nbsp;
+  <a href="docs/media/everlight-demo.mp4">Watch the demo</a> &nbsp;·&nbsp;
+  <a href="#publish-a-phone-link">Share a gift</a> &nbsp;·&nbsp;
+  <a href="LICENSE">Noncommercial license</a>
+</p>
+
+<p align="center"><a href="docs/media/everlight-demo.mp4"><img src="docs/media/everlight-demo.gif" width="860" alt="Everlight growing into a tree, writing a card, revealing a photo and forming a heart"></a></p>
+
+**Create on a computer.** Recipients can watch and interact on Windows, macOS, iOS and Android. The camera is optional. The gift opens in a browser, and recipients do not need Git, Node.js or a Cloudflare account.
+
+| I want to… | Start here |
+| --- | --- |
+| Check who can see my photos | [Privacy and your photos](#privacy-and-your-photos) |
+| Make a card without installing anything | [Open the desktop studio](https://jingluotan.github.io/everlight/) and [make a gift](#make-a-gift). |
+| Run the studio or publish from my own computer | [Install the project](#run-locally). |
+| Send an offline gift to a computer | Choose [Windows or macOS](#choose-an-export) and send the whole ZIP. |
+| Share a link or QR code | Choose **Phone** and [publish the ZIP](#publish-a-phone-link) with your own Cloudflare account. |
+| Open a gift someone sent me | See [viewing controls](#viewing-controls) and [hand gestures](#hand-gestures). |
+
+## Privacy and your photos
+
+**The official studio does not send your photos, messages or music to jingluoyun.** Selecting a file, previewing a gift and exporting a ZIP all happen in your browser. The creator receives no copy of your content through these steps. Camera frames are processed on your device.
+
+- **Local drafts** can remain in this browser. Use **Clear photos** to remove draft photos. On a shared computer, save anything you need before clearing the studio's site data. This does not remove downloaded ZIPs or published gifts.
+- **Publishing** is a separate step. It uploads the gift to the Cloudflare project you use. Its operator and anyone with the link or QR code can access the content. An unpublished ZIP contains your media too. Share it only with trusted recipients.
+- **Custom orders** are different. If you send files or a ZIP directly to jingluoyun or another person to make or host a gift, that person receives the files you send. Agree on access and deletion before sharing.
 
 ## Run locally
 
-Install [Node.js](https://nodejs.org/) 22.12 or later and Git. Run these commands in a terminal.
+Install [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 22.12 or later, including npm. On Windows use PowerShell or Terminal. On macOS use Terminal.
 
 ```sh
 git clone https://github.com/jingluotan/christmas-tree.git
@@ -19,150 +48,127 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite on your computer. You can preview and export offline gifts without a hosting account. For a phone link, use your own Cloudflare Pages project.
+Open the **Local** URL printed by Vite. The port may vary. Leave the terminal open while editing and press **Ctrl+C** to stop the server. On later visits, run `npm run dev` from the project directory. For **Download ZIP**, extract the source first, open the folder containing `package.json`, and start at `npm ci`.
 
-## What it is
+### What comes with the clone?
 
-Choose what appears when someone opens your gift.
+| Component | Where it comes from |
+| --- | --- |
+| Desktop studio and gift viewer | [Studio](src/studio.js) and [viewer](src/gift-view.js) source, themes, fonts, carols and graphics are included. Vite builds the viewer runtime. |
+| Gift ZIP reader and publisher | [publish-gift.bat](publish-gift.bat) and [publish-gift.mjs](scripts/publish-gift.mjs) use the [ZIP reader](scripts/publish/package-gift.mjs) to prepare web files. There is no separate decoder to download. |
+| Desktop launchers | [launchers.zip](public/launchers.zip) contains the Windows x64 launcher and the universal Mac app. Only the selected launcher goes into each desktop gift. |
+| Camera controls | The [hand model](public/vision/hand_landmarker.task) is included. During `npm ci`, [the setup script](scripts/copy-vision.mjs) copies MediaPipe's JavaScript and WebAssembly engines, including a non-SIMD fallback. The exporter bundles both variants. |
+| Music, photos and sharing | Browsers decode images and audio. npm installs the ZIP, QR, poster and Wrangler tools. The first install needs internet access. |
+| Your own data | Drafts, Cloudflare credentials, gifts and publishing records stay out of the clone. Use your own account for online publishing. |
 
-- An opening show: brand credit, a star that climbs a spiral to build the tree, a tree topper, and a card that writes itself stroke by stroke (English cursive and Chinese 行楷).
-- Three tree shapes: tree, burst (a floating photo carousel), and heart.
-- Optional photos with captions that float as glowing orbs after a burst. Tap or open a photo to see it full size.
-- Four original carol recordings (CC0) or your own audio, a custom background image, colour palette, card ink colour, and tree topper (star, heart, snowflake, or custom drawing).
-- A switchable English / 中文 interface.
-- Optional local hand-gesture control using your camera via MediaPipe Hand Landmarker. No video leaves the device.
+## Make a gift
 
-You can send the finished gift as a shareable link (for any phone or computer browser) or as an offline folder (Windows or Mac). Everything is built locally in your browser; photos, text, and audio stay on your device until you export or publish.
+1. On a computer, open the studio and switch between **English** and **中文** if needed. Phones and tablets open the viewer.
+2. Fill in **To**, choose a **Blessing** or write one, then add a **Signature**. The opening show grows the tree and writes the card in English cursive or Chinese brush script.
+3. Choose a text colour and a tree topper. Use a star, heart, snowflake or a custom silhouette.
+4. Select **Add photos**. Each optional caption can contain up to 20 characters and appears below the enlarged picture.
+5. Under **Gift defaults**, choose a palette, background and one of four carols. You can also upload a background and music. MP3 is a good choice across browsers.
+6. Select **Preview show**, return to the studio, then select **Export gift** and the recipient's device.
 
-On a mouse, drag to orbit, scroll to zoom, and double-click to scatter. On touch devices, drag to turn, pinch with two fingers to zoom, and double-tap to scatter. On phones, swipe up to show the card and down to hide it.
+Drafts are saved in this browser on this site. Local and hosted studios have separate storage. Keep the original photos, text and audio, especially if the browser reports that storage is unavailable.
+
+## Choose an export
+
+| Pick | Download | What the recipient opens |
+| --- | --- | --- |
+| Windows | `Everlight for Windows.zip` | Extract everything. Open `Everlight.exe` for camera gestures or `index.html` for mouse controls. |
+| macOS | `Everlight for macOS.zip` | Extract everything. Open `Everlight.html` in a browser or `Everlight.app` for camera gestures. |
+| Phone (iOS / Android) | `Everlight for web publishing.zip` | The creator publishes the ZIP. Send the resulting **HTTPS link or QR code**. It also opens on computers. |
+
+Keep the extracted folder together. The desktop launchers serve the gift on a temporary local address. They are unsigned. If your system blocks a launcher, use the HTML file or a published link. See [offline launchers](docs/launcher.md). The exporter checks that the finished tree is visible before saving `poster-tree.png`.
+
+## Publish a phone link
+
+> **Privacy** · Anyone with the link or QR code can view and download the gift, including photos and audio. To deliver privately, send an offline ZIP directly. Publish only gifts you created or trust.
+
+1. Complete [Run locally](#run-locally) through `npm ci`. You can publish a phone ZIP exported from either the online or local studio. Keep the ZIP outside the repository.
+2. Sign in with [your own Cloudflare account](https://dash.cloudflare.com/). Use a dedicated Pages project for gifts. If you have existing gifts, restore the full `.gifts/` folder and `gift-host.json` before publishing on another computer.
+3. **Windows** — drag the exported ZIP onto [publish-gift.bat](publish-gift.bat) in the cloned folder. Press Enter to skip the optional label. **macOS, Linux or Windows** — run the command below from the repository in a second terminal. Replace the example path with the actual ZIP path.
+
+   ```sh
+   npm run publish-gift -- "../Everlight for web publishing.zip"
+   ```
+
+4. On first use, accept the suggested project name or enter a unique name with lowercase letters, digits and hyphens. Authorize Wrangler in the browser when prompted. The script remembers your project in `gift-host.json` and `.gifts/state.json`. Leave [the example settings](gift-host.example.json) unchanged.
+5. After the script verifies the URL, open the link yourself, then share it or the QR poster. The four files below appear next to the ZIP.
+
+| Output | Use |
+| --- | --- |
+| `<name> - link.txt` | Copy the HTTPS link. |
+| `<name> - QR.png` | Scan or send the QR code. |
+| `<name> - poster.png` | Share a 1080 × 1620 tree poster with the code. |
+| `<name>.everlight-link.json` | In the phone export dialog, choose **Import publication receipt** to view the link and QR. Only import your own receipt. |
+
+### Rehearse, manage and remove gifts
+
+To check the ZIP locally, use a **copy with a new name**. A dry run writes preview files beside the ZIP without uploading or creating a receipt. The preview link is for testing only and can overwrite files with the same name.
+
+```sh
+npm run publish-gift -- "../test-copy.zip" --dry-run
+npm run unpublish-gift -- --list
+```
+
+Add `--label "Snow day" --days 90` when publishing to record a note and an expiry date. The default is 90 days. Expiry is a local reminder. A gift stays online until removed.
+
+- Preview removal with `npm run unpublish-gift -- "GIFT_ID" --dry-run`. Replace `GIFT_ID` with the actual ID or link.
+- Remove that gift with `npm run unpublish-gift -- "GIFT_ID"`, or use [unpublish-gift.bat](unpublish-gift.bat) on Windows. Use `npm run unpublish-gift -- --expired` only to remove **all** expired gifts.
+- **Back up the entire `.gifts/` directory.** Every publish deploys the local site as a whole. Publishing from an empty copy can take earlier gifts offline. Removal also attempts to delete older project deployments.
+
+See [the publishing guide in Chinese](docs/publish.md). The included publisher supports Cloudflare Pages. The COS adapter is unfinished.
+
+## Viewing controls
+
+Open a gift link in Safari on iPhone or Chrome on Android. Tap once if prompted to start the music. In WeChat, choose **··· → Open in Safari / Open in Browser** if the camera is unavailable. You can also stay in WeChat and use touch.
+
+| Action | Mouse | Touch |
+| --- | --- | --- |
+| Turn the tree or carousel | Drag | Swipe sideways |
+| Zoom | Scroll | Pinch with two fingers on the screen |
+| Scatter the tree | Double-click | Double-tap |
+| Enlarge a photo | Click the photo after scattering | Tap the photo |
+| Read the card | Use the card control | Swipe up to show and down to hide |
+
+Use the heart, scatter and reset controls below the tree to change the scene. Gathering the tree does not automatically reopen a hidden card.
 
 ## Hand gestures
 
-Tap the hand button under the tree to turn on gesture control (your browser will ask for camera permission). Hold each still pose for about 0.3 seconds to trigger it.
+Tap the **hand** under the tree, allow camera access and hold a pose for about 0.3 seconds. Tap the hand again to stop. **Gesture guide** beside the logo shows animated examples. Video is processed on the device.
 
-On first load, a short hint appears next to the hand button: "Tap [hand] to control with hand gestures" / "点击 [手势图标] 开启手势控制". Click **Gesture guide / 手势说明** next to the logo to open an animated guide.
-
-| Gesture | What it does | Desktop | Phone |
-| --- | --- | --- | --- |
-| Open palm (5 fingers) | Burst the tree into the photo carousel; if a photo is highlighted, open it | Yes | Yes |
-| Fist | Gather back into the tree; close an open photo (only gesture that works inside a photo) | Yes | Yes |
-| Peace / V (index + middle) | Form the heart shape | Yes | Yes |
-| Point (index only, thumb tucked) | After a burst, move a cursor to highlight a photo; then open palm opens it | Yes | Yes |
-| One hand moving | Rotate or tilt the tree; after a burst, spin the carousel (pointing selects instead) | Yes | Yes |
-| Two hands apart / together | Zoom in / out | Yes | Yes, if the camera sees both hands (phones usually see one) |
-| Pinch (thumb + index out, other three curled) | Spread to zoom in, close to zoom out (relative to the starting gap, smoothed and clamped; no rotation while pinching) | No (counts as point) | Yes |
-| Three fingers (index + middle + ring) | Bring up the card and write it out again; curl the fingers (or hold any other pose ~0.3 s) to fade it away (stays open if the hand leaves frame) | Yes | Yes |
-
-## Make a gift in the studio
-
-The studio is for desktop browsers. Phones are for viewing gifts.
-
-1. Open the studio at <https://jingluotan.github.io/everlight/> (or run `npm run dev` locally).
-2. Enter the recipient name under **To**, choose a blessing template or write your own, and add a signature.
-3. Pick a card ink colour and a tree topper.
-4. Add photos (optional) and write a caption of up to 20 characters for each photo.
-5. Optionally open **Gift defaults** to pick the colour palette, background (or upload a custom image), and music (or upload custom audio).
-6. Click **Preview show** to watch the gift the same way the recipient will.
-7. Click **Export gift** and choose where the recipient will open it: **Windows**, **macOS**, or **Phone (iOS / Android)**.
-
-The studio saves your draft locally in the browser (form fields in local storage; photos and audio in IndexedDB). Nothing is uploaded by the studio.
-
-## Export and opening the gift
-
-Every export includes `poster-tree.png`, a still of the finished tree used to generate QR posters. If capture is incomplete, export stops and asks you to try again.
-
-### Windows
-
-Export gives a ZIP containing the gift folder (`index.html`, assets, photos, music, fonts, licenses, hand model) and `Everlight.exe`, an unsigned local launcher.
-
-- Extract the full ZIP and keep all files in the same folder.
-- Double-click `Everlight.exe`. It serves the gift locally on `http://127.0.0.1:<random port>/<token>/` so the camera works, opens Chrome or Edge in an Everlight profile so music autoplays, and stops after about 3 minutes without requests.
-- Because the executable is unsigned, SmartScreen may warn you. Only if you trust the source, choose **More info → Run anyway**.
-- Opening `index.html` directly (`file://`) works with mouse and touch, but browsers block the camera and hand model on `file://`.
-
-### Mac
-
-Export gives the same gift folder plus `Everlight.app` (universal Intel and Apple Silicon, unsigned and not notarized) and `Everlight.html`.
-
-- Extract the full ZIP and keep all files together.
-- Open `Everlight.html` in any browser to view with no Gatekeeper prompt.
-- To use the camera offline, open `Everlight.app`. On first launch, use **right-click → Open** (macOS 13–14) or **System Settings → Privacy & Security → Open Anyway** (macOS 15+). Never run terminal commands to remove quarantine attributes. If macOS still refuses to open it, use `Everlight.html` or a published link instead.
-
-### Phone (iOS / Android)
-
-Export gives a lighter ZIP with no desktop launchers, built for publishing as a link (see below).
-
-- **iPhone:** open the link in Safari. Tap to start (music starts), swipe up for the card, swipe down to hide it, and tap the hand button under the tree to allow the camera.
-- **Android:** open the link in Chrome; controls work the same as on iPhone.
-- **WeChat (iOS / Android):** the built-in browser often blocks camera and audio. The gift displays a guide pointing to **··· → Open in Safari / Open in Browser**. Choosing **Keep watching in WeChat** still plays with touch.
-
-## Share your own gifts as a link
-
-> **Sharing and privacy** — Publishing uploads the gift, including photos and audio, to your Cloudflare Pages project. Anyone with the link or QR code can view and download the content. For private delivery, send the offline ZIP directly to the recipient.
-
-Use a dedicated Cloudflare Pages project for your gifts. Keep gifts and their generated files outside your source checkout. Only import receipts you created.
-
-1. Follow [Run locally](#run-locally) to install the dependencies, including Wrangler.
-2. For a new setup, leave [gift-host.example.json](gift-host.example.json) unchanged. The first publish writes your settings to the ignored `gift-host.json`. If you already publish gifts, keep the original `.gifts/` directory with its complete site and records.
-3. Create a free Cloudflare account at <https://dash.cloudflare.com/sign-up> and verify your email.
-4. Make a gift in the studio and export it for **Phone**.
-5. Publish it:
-   - **Windows:** drag the ZIP onto `publish-gift.bat`.
-   - **Mac / Linux:** run `npm run publish-gift -- "<path to gift.zip or folder>"`.
-6. On the first publish, the script asks for a Cloudflare Pages project name (it suggests `everlight-gifts-<4 random characters>`, using lowercase letters, digits, and hyphens) and saves it to `gift-host.json`. If you are not logged in, a browser window opens for Cloudflare login; click **Allow** (or run `npx wrangler login`, or `npm run publish-gift -- login`). If the `*.pages.dev` name is already taken, Cloudflare assigns a close variant and the script saves the real address in `.gifts/state.json`. Later publishes reuse that project without prompting.
-7. Each gift is placed at an unguessable 20-character path (`https://<project>.pages.dev/<id>/`). The site root and unknown paths are blank, and pages carry `noindex`.
-
-Next to your ZIP, publishing creates:
-
-- `<name> - link.txt` — the gift URL.
-- `<name> - QR.png` — QR code for the link.
-- `<name> - poster.png` — a 1080 × 1620 poster with the recipient's tree, the QR code, a short scan prompt, and `"EVERLIGHT · MADE BY JINGLUOYUN"`.
-- `<name>.everlight-link.json` — a receipt you can import in the studio export dialog to view the link and QR there.
-
-### Expiry, dry runs, and removing gifts
-
-- Set an expiry note in the local index with `--days N` (default is `defaultDays` in `gift-host.json`, `90`). Add `--label "note"` for a customer memo.
-  ```bash
-  npm run publish-gift -- "<gift.zip or folder>" [--label "note"] [--days 90] [--dry-run]
-  ```
-- `--dry-run` packs the gift and generates QR/poster files without uploading, and never asks for or saves a project name. Do not share dry-run links.
-- Cloudflare does not enforce `--days` automatically. List or remove gifts with `unpublish-gift` (on Windows you can also use `unpublish-gift.bat`):
-  ```bash
-  npm run unpublish-gift -- --list
-  npm run unpublish-gift -- <id or link>
-  npm run unpublish-gift -- --expired
-  ```
-  Removing a gift redeploys the site and deletes older Cloudflare deployments (since older preview URLs also contained that gift).
-- Each publish uploads the whole local `.gifts/site/` folder (Cloudflare only transfers new files). **Back up `.gifts/`** (index, state, and site). If you lose `.gifts/`, the next publish will remove earlier gifts from the site. Copy it with you when moving to another computer.
-
-For the step-by-step guide in Chinese, see [docs/publish.md](docs/publish.md). Cloudflare Pages is the supported host. The COS adapter is an unfinished extension point.
+| Gesture | Effect |
+| --- | --- |
+| Open palm | Scatter the tree, or open a highlighted photo. |
+| Fist | Gather the tree, or close a photo. While a photo is open, only the fist is active. |
+| V sign | Form a heart with the particles. |
+| Point with the index finger, thumb tucked | Highlight a photo after scattering. Open your palm to view it. |
+| Move one hand | Turn or tilt the tree, or spin the carousel. |
+| Two hands, desktop | Spread apart to zoom in. Move together to zoom out. |
+| Thumb and index finger, phone | Curl the other fingers. Spread to zoom in or pinch to zoom out, in front of the camera. |
+| Index, middle and ring fingers | Show the handwritten card. Curl the fingers to hide it. |
 
 ## Troubleshooting
 
-- **Export fails after a studio update.** Keep the original tab open. If the browser saved the draft, open the latest studio in a new tab and check the photos, captions and audio before retrying. If browser storage is unavailable, save your text and original media first. Clearing site data removes local drafts.
-
-- **Camera not working:**
-  - Make sure you opened the gift through a link (`https://`), `Everlight.exe` (Windows), or `Everlight.app` (Mac). Browsers block camera access and model loading on `file://`.
-  - Allow camera permission when prompted, or re-enable it in your browser's site settings.
-  - Inside WeChat, tap **··· → Open in Safari / Open in Browser** to enable camera and audio.
-- **Debugging gestures (`?debug=1`):**
-  - Append `?debug=1` to the studio URL or any gift URL to open a live diagnostics panel. It shows camera state, backend (SIMD or not), capture and inference fps, latency, hands seen, most frequent pose, latest geometry scores for every pose (`palm`, `three`, `peace`, `point`, `pinch`, `fist`; above `0.5` is a match), pinch gap and scale, and recent gesture events.
-  - In `?debug=1` mode, `window.everlightInjectHands(hands)` feeds synthetic 21-point hand landmarks through the same path as the model for testing without a camera.
+- **No editor** — use a desktop browser and the studio URL. A finished gift always opens in viewer mode.
+- **PowerShell blocks npm.ps1** — use `npm.cmd ci` and `npm.cmd run dev` in your project folder.
+- **Missing dependencies or gesture files** — run `npm ci` in the folder with `package-lock.json`. If installation scripts were disabled, run `node scripts/copy-vision.mjs` after installing dependencies. Restart the studio.
+- **Export fails after an update** — keep the original tab open. Check that your draft and photos are present in a new tab before retrying. Clearing site data removes drafts.
+- **A photo or audio file does not play** — try a JPEG or PNG photo and an MP3 track. Check that the browser can open the original file. Extract the whole ZIP before opening it.
+- **Camera unavailable** — use an HTTPS link or the desktop launcher, allow the camera, and check the browser's site permissions. Directly opening an HTML file supports mouse and touch. Add `?debug=1` to a gift link to see the camera state, inference rate and recent gestures.
+- **Publishing fails** — run `npm run publish-gift -- login` in the installed project, check the Pages project name, and keep each uploaded file below 25 MB.
 
 ## Development
 
-```bash
-npm ci                            # Install locked dependencies and copy MediaPipe WASM files into public/vision/
-npm run dev                       # Start Vite dev server for the studio
-npm run build                     # Build production output into dist/
-npm run preview                   # Serve the production build locally
-npm test                          # Test camera, gestures, letters, export, posters and publishing
-npm run publish-gift -- ...       # Publish a gift ZIP or folder to Cloudflare Pages
-npm run unpublish-gift -- ...     # List or delete published gifts
-python scripts/build-launchers.py # Rebuild public/launchers.zip (Go 1.24+, Pillow)
+```sh
+npm test
+npm run build
+npm run preview
 ```
 
-To host your own studio, serve the contents of `dist/` at `/everlight/` over HTTPS, or set the production base path in [vite.config.js](vite.config.js) before building. The project maintainer uses `npm run deploy` for the official site. It checks the GitHub account and repositories and requires a clean checkout of the published `main` commit.
+Open the preview URL printed by Vite. The production build uses `/everlight/` as its base path. Change [vite.config.js](vite.config.js) before hosting at a different path. The official site uses the maintainer-only `npm run deploy` command. Rebuilding [the launchers](docs/launcher.md) requires Go 1.24+ and Pillow. For synthetic gesture testing, `?debug=1` exposes `window.everlightInjectHands(hands)` for arrays of 21 hand landmarks.
 
 ## License and brand
 

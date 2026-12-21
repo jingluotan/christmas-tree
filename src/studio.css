@@ -85,6 +85,7 @@
   padding: 7px;
 }
 .studio-photos > button:first-of-type svg { width: 16px; height: 16px; }
+#photo-privacy { margin: 7px 0 0; color: #e5cbd2; font-size: 12px; line-height: 1.45; text-wrap: pretty; }
 #studio-photos { display: grid; gap: 7px; max-height: 220px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #a16479 transparent; }
 #studio-photos:not(:empty) { margin-top: 8px; }
 .studio-photo-row {
@@ -184,6 +185,7 @@
 .export-share { margin-top: 14px; padding-top: 12px; border-top: 1px solid #efc69b40; }
 .export-share h3 { margin: 0 0 6px; font: 400 22px "Cormorant", Georgia, serif; }
 .export-share p { font-size: 12px; }
+.export-share [data-studio="sharePrivacy"] { margin: 8px 0; color: #ffddba; line-height: 1.5; }
 .export-share code { display: block; margin: 6px 0 10px; padding: 7px 9px; border-radius: 6px; font-size: 11px; background: #00000040; user-select: all; overflow-wrap: anywhere; }
 #published-gift { display: grid; gap: 8px; justify-items: center; margin-top: 10px; }
 #published-gift[hidden] { display: none; }

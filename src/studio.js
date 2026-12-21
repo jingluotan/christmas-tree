@@ -45,7 +45,11 @@ const labels = {
   copyError: ['Select the link to copy it manually.', '请选择链接并手动复制。'],
   downloadQR: ['Download QR code', '下载二维码'], openGift: ['Open gift', '打开成品'],
   qrAlt: ['Scan to open the gift', '扫码打开礼物'], close: ['Close', '关闭'],
-  privacy: ['Photos and text stay on this device.', '照片和文字仅保存在本机。'],
+  privacy: ['Export creates a local ZIP without uploading.', '导出仅在本机生成 ZIP，不会上传。'],
+  photoPrivacy: ['Your browser processes photos locally. The studio never sends them to jingluoyun.',
+    '照片在本机处理，鲸落云（jingluoyun）不会通过制作台收到或保存你的照片。'],
+  sharePrivacy: ['Publishing uploads the gift to your Cloudflare project. Anyone with the link or QR code can view and download the photos.',
+    '发布会将礼物上传到你的 Cloudflare 项目。拿到链接或二维码的人都能查看和下载照片。'],
   storage: ['Browser storage is unavailable.', '浏览器存储不可用。'],
   badImage: ['Some images could not be opened.', '部分图像无法打开。'],
   badShape: ['Use a visible silhouette on a transparent or light background.', '请上传透明或浅色背景上的清晰图案。'],
@@ -124,7 +128,10 @@ slot.innerHTML = `
     </fieldset>
     <div class="studio-photos">
       <input id="photo-input" type="file" accept="image/*" multiple hidden />
-      ${tool('add-photos', 'image', 'photos')}
+      <button class="studio-quiet" type="button" id="add-photos" aria-describedby="photo-privacy">
+        ${icon('image')}<span data-studio="photos"></span>
+      </button>
+      <p id="photo-privacy" data-studio="photoPrivacy"></p>
       <div id="studio-photos"></div>
       <button type="button" id="clear-photos" data-studio="clear" hidden></button>
     </div>
@@ -155,6 +162,7 @@ slot.innerHTML = `
     <p id="export-progress" role="status" hidden></p>
     <section class="export-share" id="export-share" hidden>
       <h3 data-studio="publishHeading"></h3>
+      <p data-studio="sharePrivacy"></p>
       <p data-studio="publishHelp"></p>
       <code>npm run publish-gift -- "path/to/your-gift.zip"</code>
       <button type="button" class="studio-quiet" id="import-receipt" data-studio="importReceipt"></button>
