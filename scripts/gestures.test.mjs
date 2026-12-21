@@ -98,31 +98,77 @@ test('a highlighted photo is consumed once and a palm after closing cannot reope
   const selection = new PhotoSelection(target => changes.push(target));
   const photo = { id: 2 };
   for (let t = 0; t <= 400; t += 40) selection.update(photo, t);
-  selection.suspend(); // pointing changes into a palm
-  assert.equal(selection.consume(), photo);
+  selection.hide(420); // pointing changes into a palm while on the photo
+  selection.hide(600);
+  assert.equal(selection.target, photo);
+  assert.equal(selection.consume(820), photo);
   selection.clear(); // fist or close button
-  assert.equal(selection.consume(), null);
+  assert.equal(selection.consume(830), null);
   assert.deepEqual(changes, [photo, null]);
-  selection.update(photo, 600);
-  assert.equal(selection.consume(), null, 'selecting again needs a fresh dwell');
+  selection.update(photo, 900);
+  selection.hide(910);
+  assert.equal(selection.consume(1000), null, 'selecting again needs a fresh dwell');
 });
 
-test('a moving thumbnail can gain focus on a short pass without a brush stealing it', () => {
+test('the highlight follows the cursor and clears shortly after it leaves the photo', () => {
   const changes = [];
   const selection = new PhotoSelection(target => changes.push(target));
   const photo = {}, other = {};
-  selection.update(other, 0);
-  selection.update(null, 50);
-  selection.update(photo, 100);
-  selection.update(photo, 210);
-  assert.deepEqual(changes, [photo]);
-  selection.update(other, 300);
-  selection.update(other, 450);
-  assert.equal(selection.target, photo, 'switching takes a deliberate dwell');
-  selection.update(other, 620);
-  selection.suspend();
-  assert.equal(selection.consume(), other);
-  assert.equal(selection.consume(), null);
+  selection.update(photo, 0);
+  selection.update(photo, 110);
+  assert.equal(selection.target, photo);
+  selection.update(null, 140); // a brief slip off a moving photo keeps it
+  selection.update(photo, 200);
+  selection.update(null, 240);
+  selection.update(null, 340);
+  assert.equal(selection.target, photo, 'kept within the grace');
+  selection.update(null, 360);
+  assert.equal(selection.target, null, 'cleared once the cursor stays off');
+  selection.update(photo, 400);
+  selection.update(photo, 510);
+  selection.update(other, 540);
+  selection.update(other, 700);
+  assert.equal(selection.target, other, 'switches to the photo under the cursor');
+  assert.deepEqual(changes, [photo, null, photo, other]);
+});
+
+test('a palm opens nothing when the cursor had left the photo before the hand opened', () => {
+  const changes = [];
+  const selection = new PhotoSelection(target => changes.push(target));
+  const photo = {};
+  for (let t = 0; t <= 400; t += 40) selection.update(photo, t);
+  selection.update(null, 440);
+  selection.update(null, 500);
+  selection.hide(520); // the cursor was off the photo for 120 ms: still in the grace
+  assert.equal(selection.consume(900), photo);
+  for (let t = 1000; t <= 1400; t += 40) selection.update(photo, t);
+  for (let t = 1440; t <= 1560; t += 40) selection.update(null, t);
+  selection.hide(1590); // off for 190 ms when the fingers opened
+  assert.equal(selection.target, null);
+  assert.equal(selection.consume(1900), null);
+  for (let t = 2000; t <= 2400; t += 40) selection.update(photo, t);
+  selection.hide(2420);
+  selection.hide(3500); // a palm far later does not open a stale highlight
+  assert.equal(selection.target, null);
+  assert.equal(selection.consume(3600), null);
+});
+
+test('two hands that drop to one at the frame edge still shrink when they come back together', () => {
+  const { feed, scale } = fixture();
+  const pair = (spread) => [hand('fist', -spread), hand('fist', spread)];
+  feed(0, 660, (time) => pair(.12 + time * .0003));
+  const grown = scale.reduce((total, ratio) => total * ratio, 1);
+  assert.ok(grown > 1.5);
+  feed(693, 2400, () => [hand('fist', .3)]); // one hand leaves while they close
+  const before = scale.length;
+  feed(2433, 2700, () => pair(.12));
+  assert.ok(scale.length > before);
+  const shrink = scale.slice(before).reduce((total, ratio) => total * ratio, 1);
+  assert.ok(shrink < 1 / 1.5, `closing shrinks by the same distance ratio (${shrink})`);
+  feed(2733, 6000, () => [hand('fist', .3)]);
+  const after = scale.length;
+  feed(6033, 6300, () => pair(.3));
+  assert.equal(scale.length, after, 'a later two-hand pose starts a fresh reference');
 });
 
 function pointAt(x, y) {

@@ -25,6 +25,8 @@ export const CREDIT_MS = 2300;
 export const CLIMB_MS = 3850;
 export const BUILD_MS = CREDIT_MS + CLIMB_MS + 450;
 const states = { tree: [1, 0, 0], heart: [0, 1, 0], cloud: [0, 0, 1] };
+// The nearest yaw that faces the front, even after several full turns.
+export const frontYaw = (yaw) => Math.round(yaw / (Math.PI * 2)) * Math.PI * 2;
 const defaultDistance = 16.62;
 const halfFov = Math.tan(Math.PI * 35 / 360);
 const HIDDEN_LAYER = .002;
@@ -178,6 +180,13 @@ export class GiftScene {
     if (state === 'cloud' && this.state !== 'cloud') this.waveAt = (performance.now() - this.started) / 1000;
     this.state = state;
     this.targetWeights.fromArray(states[state]);
+    // The heart is drawn in the front plane: turn the view to face it, level, by the shortest way.
+    if (state === 'heart') this.faceFront();
+  }
+
+  faceFront() {
+    this.orbitGoal.x = frontYaw(this.orbit.x);
+    this.orbitGoal.y = 0;
   }
 
   setBackground(key) { this.snow = Number(key === 'snow'); }
@@ -207,8 +216,7 @@ export class GiftScene {
   resetView() {
     this.zoom = this.scaleTarget = 1;
     // Return to the front by the shortest way, even after several full turns.
-    this.orbitGoal.x = Math.round(this.orbit.x / (Math.PI * 2)) * Math.PI * 2;
-    this.orbitGoal.y = 0;
+    this.faceFront();
   }
 
   orbitBy(dx, dy) {
@@ -217,6 +225,8 @@ export class GiftScene {
       this.spinVelocity = clamp(this.spinVelocity + dx * 16, -7, 7);
       return;
     }
+    // The heart stays front-on to the viewer while it is the heart.
+    if (this.state === 'heart') return;
     // Grab-style: moving left turns the front of the tree to the left.
     // Free all the way round, so the back of the tree and its gifts can be seen.
     this.orbitGoal.x -= dx * 7.8;
@@ -340,8 +350,10 @@ export class GiftScene {
     const showing = this.showStart !== undefined;
     const pull = showing ? lerp(.95, 1, ignited) : 1;
     const sweep = showing ? lerp(lerp(-.32, .14, clamp(build, 0, 1)), 0, ignited) : 0;
-    this.orbit.x = damp(this.orbit.x, this.orbitGoal.x, 9, dt);
-    this.orbit.y = damp(this.orbit.y, this.orbitGoal.y, 9, dt);
+    // Ease round to face the heart more gently than a hand-driven orbit.
+    const orbitRate = this.state === 'heart' ? 3.6 : 9;
+    this.orbit.x = damp(this.orbit.x, this.orbitGoal.x, orbitRate, dt);
+    this.orbit.y = damp(this.orbit.y, this.orbitGoal.y, orbitRate, dt);
     this.sweep = damp(this.sweep ?? 0, sweep, 3, dt);
     this.gestureScale = damp(this.gestureScale, this.scaleTarget, 7, dt);
     this.display.scale.setScalar(this.gestureScale);

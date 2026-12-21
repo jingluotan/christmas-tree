@@ -1,5 +1,4 @@
 const HOLD_MS = 300;
-const FIRST_FOCUS_MS = 100;
 // Slow inference (a few frames a second) still needs two agreeing samples, not three or four.
 const SLOW_HOLD_MS = 180;
 const SLOW_INTERVAL = 110;
@@ -139,12 +138,28 @@ export class PoseHold {
   }
 }
 
-// Keep a pointed-at thumbnail while the fingers unfold, but never across two opens.
+// The highlight follows the cursor. A brief slip off a moving photo keeps it for
+// LEAVE_MS; longer and it clears. When the cursor hides because the fingers open,
+// only a photo the cursor was on at that moment stays armed for the palm, and only
+// for ARM_MS, so a palm never opens a photo the cursor had already left.
+const ACQUIRE_MS = 100;
+const SWITCH_MS = 150;
+export const LEAVE_MS = 150;
+export const ARM_MS = 1000;
+
 export class PhotoSelection {
   constructor(onChange) {
     this.onChange = onChange;
     this.target = null;
-    this.hold = new PoseHold(target => this.select(target));
+    this.reset();
+  }
+
+  reset() {
+    this.candidate = null;
+    this.candidateSince = 0;
+    this.onAt = -Infinity;
+    this.hiddenAt = null;
+    this.armed = null;
   }
 
   select(target) {
@@ -154,21 +169,59 @@ export class PhotoSelection {
     this.onChange(target, old);
   }
 
+  // target: the photo under the visible cursor (with a small hit margin), or null.
   update(target, now) {
-    // The carousel moves under the pointer. Acquire the first highlight quickly,
-    // then require the normal dwell to switch photos. A palm still confirms it.
-    this.hold.update(target, now, this.target ? undefined : FIRST_FOCUS_MS);
+    this.hiddenAt = null;
+    this.armed = null;
+    if (target && target === this.target) {
+      this.onAt = now;
+      this.candidate = null;
+      return;
+    }
+    if (target !== this.candidate) {
+      this.candidate = target;
+      this.candidateSince = now;
+    }
+    if (target && now - this.candidateSince >= (this.target ? SWITCH_MS : ACQUIRE_MS)) {
+      this.candidate = null;
+      this.onAt = now;
+      this.select(target);
+      return;
+    }
+    if (this.target && now - this.onAt > LEAVE_MS) this.select(null);
   }
-  suspend() { this.hold.reset(); }
-  clear() { this.suspend(); this.select(null); }
-  consume() {
-    const selected = this.target;
+
+  // The cursor is hidden this frame (the hand stopped pointing).
+  hide(now) {
+    if (this.hiddenAt === null) {
+      this.hiddenAt = now;
+      this.candidate = null;
+      this.armed = this.target && now - this.onAt <= LEAVE_MS ? this.target : null;
+      if (!this.armed) this.select(null);
+    } else if (this.target && now - this.hiddenAt > ARM_MS) {
+      this.armed = null;
+      this.select(null);
+    }
+  }
+
+  suspend(now) { this.hide(now); }
+
+  clear() {
+    this.reset();
+    this.select(null);
+  }
+
+  // A palm: the photo armed when the cursor hid, if the cursor was on it then and it is still recent.
+  consume(now) {
+    const armed = this.armed && this.armed === this.target && now - this.hiddenAt <= ARM_MS ? this.armed : null;
     this.clear();
-    return selected;
+    return armed;
   }
 }
 
 const TRACK_TIMEOUT = GAP_MS;
+// How long a two-hand zoom remembers its reference distance through a one-hand dropout.
+export const PAIR_MEMORY_MS = 3000;
 const MOTION_RADIUS = 0.035;
 const clamp = (value) => Math.max(0, Math.min(1, value));
 
@@ -211,6 +264,7 @@ export class HandTracking {
   }
 
   reset() {
+    this.pair = null;
     this.lastSample = null;
     this.topology = 0;
     this.topologySince = 0;
@@ -280,11 +334,15 @@ export class HandTracking {
     const current = palmCenter(visible[0]);
     if (count === 2) {
       const span = Math.max(0.10, distance(current, palmCenter(visible[1])));
+      // Hands spread to the frame edge often drop to one detection while they come back together.
+      // Resume from the last reference distance so closing the hands still shrinks the tree.
+      if (this.span === null && this.pair && now - this.pair.time <= PAIR_MEMORY_MS) this.span = this.pair.span;
       if (!viewing && this.span && Math.abs(Math.log(span / this.span)) > 0.025) {
         this.onScale(span / this.span);
         this.span = span;
       }
       this.span ??= span;
+      this.pair = { span: this.span, time: now };
       return;
     }
 
