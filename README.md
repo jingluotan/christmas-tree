@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://jingluotan.github.io/everlight/"><strong>Open the studio</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/jingluotan/christmas-tree/releases/download/v1.0.0/Everlight-Publisher-v1.0.0.zip">Download Publisher</a> &nbsp;·&nbsp;
   <a href="docs/media/everlight-demo.mp4">Watch the demo</a> &nbsp;·&nbsp;
   <a href="#publish-a-phone-link">Share a gift</a> &nbsp;·&nbsp;
   <a href="LICENSE">Noncommercial license</a>
@@ -86,6 +87,15 @@ Keep the extracted folder together. The desktop launchers serve the gift on a te
 
 > **Privacy** · Anyone with the link or QR code can view and download the gift, including photos and audio. To deliver privately, send an offline ZIP directly. Publish only gifts you created or trust.
 
+### Standalone Publisher
+
+1. [Download Everlight Publisher v1.0.0](https://github.com/jingluotan/christmas-tree/releases/download/v1.0.0/Everlight-Publisher-v1.0.0.zip) and extract the tool into a folder you can keep. Leave your **Phone** gift ZIP compressed.
+2. Open `Publisher.bat` on Windows x64 or `Publisher.command` on Mac. The first launch needs internet to prepare Node.js and install dependencies. No Git or manual setup is needed.
+3. Choose **2** for a local preview or **1** to publish. Drop the gift ZIP into the window and press Enter. For a live link, confirm the upload, choose a new project name and authorize your own Cloudflare account. Find your link, QR code, poster and receipt beside the gift ZIP.
+4. Keep the folder private. Back up `.gifts/` and `gift-host.json` together. If you already publish gifts, keep using your original folder or restore both before switching. Choose **3** to list gifts and **4** to take one down.
+
+### From a source checkout
+
 1. Complete [Run locally](#run-locally) through `npm ci`. You can publish a phone ZIP exported from either the online or local studio. Keep the ZIP outside the repository.
 2. Sign in with [your own Cloudflare account](https://dash.cloudflare.com/). Use a dedicated Pages project for gifts. If you have existing gifts, restore the full `.gifts/` folder and `gift-host.json` before publishing on another computer.
 3. **Windows** — drag the exported ZIP onto [publish-gift.bat](publish-gift.bat) in the cloned folder. Press Enter to skip the optional label. **macOS, Linux or Windows** — run the command below from the repository in a second terminal. Replace the example path with the actual ZIP path.
@@ -106,7 +116,7 @@ Keep the extracted folder together. The desktop launchers serve the gift on a te
 
 ### Rehearse, manage and remove gifts
 
-To check the ZIP locally, use a **copy with a new name**. A dry run writes preview files beside the ZIP without uploading or creating a receipt. The preview link is for testing only and can overwrite files with the same name.
+A dry run writes files marked `preview` beside the ZIP without uploading or creating a receipt. The preview link is for testing only.
 
 ```sh
 npm run publish-gift -- "../test-copy.zip" --dry-run

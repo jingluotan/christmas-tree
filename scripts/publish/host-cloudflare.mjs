@@ -53,7 +53,12 @@ export function cloudflareHost(config) {
     ensureLogin();
     if (state.cloudflareProject === project) return;
     const created = wrangler(['pages', 'project', 'create', project, '--production-branch', 'main']);
-    if (!created.ok && !/already exists|8000002/i.test(created.output)) throw new Error(`Could not create the Cloudflare Pages project ${project}. Did you run wrangler login?`);
+    if (!created.ok) {
+      if (/already exists|8000002/i.test(created.output)) {
+        throw new Error('This project already exists. Restore the original .gifts folder and gift-host.json, or set a new, unused project name in gift-host.json.');
+      }
+      throw new Error(`Could not create the Cloudflare Pages project ${project}. Did you run wrangler login?`);
+    }
     state.cloudflareProject = project;
     writeState(state);
   }

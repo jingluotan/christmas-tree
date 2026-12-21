@@ -1,0 +1,30 @@
+EVERLIGHT PUBLISHER     v1.0.0     jingluoyun
+
+1  Open https://jingluotan.github.io/everlight/ on a computer.
+   Create your gift and export for Phone. Leave the gift ZIP compressed.
+2  Extract this entire tool once to a permanent, writable folder.
+   Windows x64: open Publisher.bat or drop the gift ZIP onto it.
+   Mac (Apple silicon or Intel): open Publisher.command. You can also run
+   bash Publisher.command from Terminal inside this folder.
+   The first launch needs internet for Node.js and npm dependencies.
+   If needed, the launcher downloads Node.js locally and checks SHA-256.
+3  Choose 2 to rehearse locally. Preview links and QR codes do not work online.
+   Choose 1 to publish. Confirm with Y, choose a new project name, and
+   authorize your own Cloudflare account in the browser when asked.
+4  Look beside your gift ZIP for the link, QR image, poster and receipt.
+   The Studio accepts the .everlight-link.json receipt in its export dialog.
+   Choose 3 to list gifts. Choose 4 and confirm REMOVE to take one down.
+
+Only publish gifts you trust. Anyone with a link or QR code can access the
+photos and audio. Publishing uploads the gift to your Cloudflare Pages project.
+Keep this folder private. Back up .gifts (hidden) and gift-host.json together.
+Each publish uploads the entire local site. Never reuse an existing project
+from a fresh folder without restoring both. Keep using the same computer and
+account. Record dates do not automatically take gifts offline.
+
+Manual setup with Node.js 22.12+ and npm in this folder
+  npm ci --include=optional --ignore-scripts
+  node publisher.mjs
+
+https://github.com/jingluotan/christmas-tree
+Noncommercial use under LICENSE. The jingluoyun name and logo are reserved.

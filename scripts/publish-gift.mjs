@@ -79,7 +79,8 @@ try {
     }
   }
   const id = giftId();
-  const base = statSync(source).isDirectory() ? source : join(dirname(source), basename(source, extname(source)));
+  const stem = statSync(source).isDirectory() ? source : join(dirname(source), basename(source, extname(source)));
+  const base = dryRun ? stem + ' - preview' : stem;
   const outputs = { link: `${base} - link.txt`, qr: `${base} - QR.png`, poster: `${base} - poster.png`,
     receipt: `${base}.everlight-link.json` };
   console.log(`Gift for ${card.to || '(no name)'}: ${files.size} files, ${(bytes / 1048576).toFixed(1)} MB → ${host.describe()}`);

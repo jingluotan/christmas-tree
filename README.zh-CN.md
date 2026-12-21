@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://jingluotan.github.io/everlight/"><strong>打开制作台</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/jingluotan/christmas-tree/releases/download/v1.0.0/Everlight-Publisher-v1.0.0.zip">下载独立发布工具</a> &nbsp;·&nbsp;
   <a href="docs/media/everlight-demo.mp4">完整演示</a> &nbsp;·&nbsp;
   <a href="#发布手机链接">生成礼物链接</a> &nbsp;·&nbsp;
   <a href="LICENSE">非商用许可</a>
@@ -88,6 +89,15 @@ npm run dev
 
 > **隐私提醒**　发布后，拿到链接或二维码的人都能查看和下载礼物中的照片与音频。如需私下交付，直接发送电脑离线包。只发布自己制作或确认可信的礼物。
 
+### 独立发布工具
+
+1. [下载 Everlight Publisher v1.0.0](https://github.com/jingluotan/christmas-tree/releases/download/v1.0.0/Everlight-Publisher-v1.0.0.zip)，把工具解压到能长期保留的目录。制作台导出的「手机」礼物 ZIP 保持压缩状态。
+2. Windows x64 打开 `Publisher.bat`，Mac 打开 `Publisher.command`。首次启动需联网，工具会自动准备 Node.js 和依赖，无需安装 Git 或克隆仓库。
+3. 选 **2** 本地试打包，或选 **1** 正式发布。把礼物 ZIP 拖入窗口，按回车。正式发布时确认上传，首次选择全新的项目名，按提示授权自己的 Cloudflare 账号。链接、二维码、海报和回执保存在礼物 ZIP 旁。
+4. 妥善保管工具目录，一起备份 `.gifts/` 和 `gift-host.json`。如果之前已经发布过，请继续用原目录，或先完整恢复两份记录。选 **3** 查看清单，选 **4** 下架礼物。
+
+### 使用源码发布
+
 1. 按[本地启动](#本地启动)完成到 `npm ci`。在线制作台和本地制作台导出的手机包都能用。把礼物 ZIP 存到源码目录以外。
 2. 登录[自己的 Cloudflare 账号](https://dash.cloudflare.com/)，为礼物使用独立的 Pages 项目。如果是换电脑，先恢复原来的完整 `.gifts/` 和 `gift-host.json`，再发布。
 3. **Windows** 用户把导出的礼物 ZIP 拖到项目根目录的 [publish-gift.bat](publish-gift.bat) 上。备注可以直接回车跳过。**Mac、Linux 或 Windows** 用户也可以在项目目录另开一个终端，运行下面的命令。引号内替换成实际的 ZIP 路径。
@@ -108,7 +118,7 @@ npm run dev
 
 ### 试打包、管理和下架
 
-第一次试打包时，请复制一份 ZIP 并改名。下面的第一条命令只生成本地预览文件，不上传、不生成正式回执。预览链接不能对外分享，预览文件可能覆盖同名文件。第二条命令列出本机保存的发布记录。
+第一条命令只在 ZIP 旁生成带 `preview` 标记的预览文件，不上传、不生成正式回执。预览链接不能对外分享。第二条命令列出本机保存的发布记录。
 
 ```sh
 npm run publish-gift -- "../test-copy.zip" --dry-run
