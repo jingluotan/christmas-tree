@@ -65,7 +65,7 @@ Open the **Local** URL printed by Vite. The port may vary. Leave the terminal op
 ## Make a gift
 
 1. On a computer, open the studio and switch between **English** and **中文** if needed. Phones and tablets open the viewer.
-2. Fill in **To**, choose a **Blessing** or write one, then add a **Signature**. The opening show grows the tree and writes the card in English cursive or Chinese brush script.
+2. Fill in **To**, choose a **Blessing** or write one, then add a **Signature**. The preview and gift open on the tree alone. Choose **Card**, swipe up on a phone or hold up three fingers to watch the message appear in English cursive or Chinese brush script.
 3. Choose a text colour and a tree topper. Use a star, heart, snowflake or a custom silhouette.
 4. Select **Add photos**. Each optional caption can contain up to 20 characters and appears below the enlarged picture.
 5. Under **Gift defaults**, choose a palette, background and one of four carols. You can also upload a background and music. MP3 is a good choice across browsers.
@@ -141,7 +141,7 @@ Open a gift link in Safari on iPhone or Chrome on Android. Tap once if prompted 
 | Zoom | Scroll | Pinch with two fingers on the screen |
 | Scatter the tree | Double-click | Double-tap |
 | Enlarge a photo | Click the photo after scattering | Tap the photo |
-| Read the card | Use the card control | Swipe up to show and down to hide |
+| Read the card | Choose **Card** beside the hand icon | Swipe up to show and down to hide |
 
 Use the heart, scatter and reset controls below the tree to change the scene. Gathering the tree does not automatically reopen a hidden card.
 

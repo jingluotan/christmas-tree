@@ -138,6 +138,31 @@ export class PoseHold {
   }
 }
 
+// Keep a pointed-at thumbnail while the fingers unfold, but never across two opens.
+export class PhotoSelection {
+  constructor(onChange) {
+    this.onChange = onChange;
+    this.target = null;
+    this.hold = new PoseHold(target => this.select(target));
+  }
+
+  select(target) {
+    if (this.target === target) return;
+    const old = this.target;
+    this.target = target;
+    this.onChange(target, old);
+  }
+
+  update(target, now) { this.hold.update(target, now); }
+  suspend() { this.hold.reset(); }
+  clear() { this.suspend(); this.select(null); }
+  consume() {
+    const selected = this.target;
+    this.clear();
+    return selected;
+  }
+}
+
 const TRACK_TIMEOUT = GAP_MS;
 const MOTION_RADIUS = 0.035;
 const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -254,7 +279,7 @@ export class HandTracking {
     else this.endPinch();
     // While pinching, or about to, the hand drifts with the fingers: never rotate then.
     const pinching = this.pinching || pose === 'pinch';
-    const pointing = selecting && pose === 'point';
+    const pointing = selecting && !viewing && pose === 'point';
     if (pose !== this.lastPose) this.firedPose = null;
     this.lastPose = pose;
     this.anchor ??= current;
@@ -273,7 +298,10 @@ export class HandTracking {
       this.movingUntil = now + 110;
     }
     this.center = current;
-    const validPose = !pinching && now >= this.movingUntil && pose !== 'point' && pose !== this.firedPose;
+    // A fist can gather while dragging. Keep its normal dwell and one-shot latch,
+    // and let subsequent motion orbit the newly gathered tree.
+    const validPose = !pinching && (pose === 'fist' || now >= this.movingUntil)
+      && pose !== 'point' && pose !== this.firedPose;
     this.hold.update(validPose ? pose : null, now);
     if (this.hold.sent) this.firedPose = pose;
     this.watchRelease(pose, now);

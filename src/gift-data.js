@@ -19,6 +19,7 @@ export const copy = {
   address: ['Dear', '亲爱的'],
   friend: ['friend', '朋友'],
   edition: ['A Christmas letter', '一封圣诞来信'],
+  card: ['Card', '贺卡'],
   settings: ['Settings', '设置'],
   color: ['Tree colour', '圣诞树颜色'],
   background: ['Background', '背景'],

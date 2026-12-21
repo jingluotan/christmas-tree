@@ -326,11 +326,15 @@ export class GiftScene {
     const dt = clamp(ms / 1000, 0, .05);
     this.previous = now;
     // Paused: the clock stops (twinkles, turning, travelling light) while touch and shape changes still respond.
-    if (this.paused) this.started += ms;
+    // On a renderer already missing frames, hold the last particle frame during the
+    // short flight. Keep projecting the carousel so the return target never freezes.
+    const flying = this.photoViewer?.flying;
+    this.holdParticles = flying && (this.holdParticles || now < this.slowUntil || ms > 33);
+    if (this.paused || this.holdParticles) this.started += ms;
     const time = this.reduced ? 12 : (now - this.started) / 1000;
     const show = this.showStart === undefined ? Infinity : now - this.showStart;
     const build = this.reduced ? 2 : clamp((show - CREDIT_MS) / CLIMB_MS * 1.10, -.07, 2);
-    this.adapt(ms, now);
+    if (!flying) this.adapt(ms, now);
     // Entrance camera: close in during the build, then a slow pull back and a small orbit after ignition.
     const ignited = this.burstAt === undefined ? 0 : smoothstep(time - this.burstAt, 0, 4.2);
     const showing = this.showStart !== undefined;
@@ -380,7 +384,7 @@ export class GiftScene {
     this.spinVelocity *= Math.exp(-dt * 1.1);
     const spinStep = (.2 + this.spinVelocity) * dt;
     this.spin += spinStep;
-    if (this.state !== 'tree') {
+    if (this.state !== 'tree' && !this.holdParticles) {
       this.giftTurn += spinStep;
       // At full spread the poses are periodic. Keep the nearest turn for the return to the water.
       if (this.weights.x < .012) this.giftTurn = euclideanModulo(this.giftTurn + Math.PI, 2 * Math.PI) - Math.PI;
@@ -402,8 +406,9 @@ export class GiftScene {
     field.uCanopyBlend.value = cover;
     this.updateStars(time, build);
     this.updateEffects(time, build, cover);
-    this.field.render(this.world, this.camera, this.count, this.gestureScale, dt);
+    if (!this.holdParticles) this.field.render(this.world, this.camera, this.count, this.gestureScale, dt);
     this.positionOrbs(time);
+    this.photoViewer?.frame(now);
     this.onFrame?.(now, dt, show);
   }
 
@@ -598,6 +603,10 @@ export class GiftScene {
       const scale = radius / 45 * (0.28 + openness * 0.72);
       const opacity = smoothstep(openness, .14, .72) * lerp(.58 + .42 * smoothstep(front, -1, .78), 1, inHeart);
       const tilt = side * -25 * (1 - inHeart);
+      // The viewer follows these same projected coordinates, including perspective and depth.
+      orb.scale = scale;
+      orb.tilt = tilt;
+      orb.opacity = opacity;
       orb.button.style.transform = `translate3d(${orb.x - 45}px,${orb.y - 45}px,0) perspective(450px) rotateY(${tilt}deg) scale(${scale})`;
       orb.button.style.opacity = Math.max(HIDDEN_LAYER, opacity).toFixed(3);
       orb.button.style.zIndex = Math.round((1 - orb.depth) * 10000);

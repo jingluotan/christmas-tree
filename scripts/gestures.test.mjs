@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handPose, HandTracking } from '../src/gestures.js';
+import { handPose, HandTracking, PhotoSelection } from '../src/gestures.js';
 
 function hand(pose, dx = 0, dy = 0) {
   const fingers = { palm: [0, 1, 2, 3], peace: [0, 1], point: [0], fist: [] }[pose];
@@ -80,6 +80,31 @@ test('two hands scale in both directions across hand order swaps and reanchor on
   assert.deepEqual(orbit, []);
   feed(1518, 1749, () => [hand('peace', .33)]);
   assert.deepEqual(poses, ['peace']);
+});
+
+test('a moving fist gathers once and keeps turning in the same direction afterwards', () => {
+  const { feed, poses, orbit } = fixture();
+  const moving = t => [hand('fist', -.27 + t * .00055)];
+  feed(0, 462, moving, true);
+  assert.deepEqual(poses, ['fist']);
+  const gathered = orbit.length;
+  feed(495, 990, moving);
+  assert.ok(orbit.length > gathered && orbit.slice(gathered).every(([dx]) => dx < 0));
+  assert.deepEqual(poses, ['fist']);
+});
+
+test('a highlighted photo is consumed once and a palm after closing cannot reopen it', () => {
+  const changes = [];
+  const selection = new PhotoSelection(target => changes.push(target));
+  const photo = { id: 2 };
+  for (let t = 0; t <= 400; t += 40) selection.update(photo, t);
+  selection.suspend(); // pointing changes into a palm
+  assert.equal(selection.consume(), photo);
+  selection.clear(); // fist or close button
+  assert.equal(selection.consume(), null);
+  assert.deepEqual(changes, [photo, null]);
+  selection.update(photo, 600);
+  assert.equal(selection.consume(), null, 'selecting again needs a fresh dwell');
 });
 
 test('pointing reserves the cursor, interpolates on render frames and clears on tracking loss', () => {

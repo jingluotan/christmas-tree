@@ -2,6 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clampCaption, cleanCaption, giftData, letterContent, MAX_CAPTION } from '../src/gift-data.js';
 
+test('starting an already completed card hides every line not yet reached by the pen', async () => {
+  // The layout canvas is unused when advancing an already measured line.
+  globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
+  const { InkLetter } = await import('../src/ink.js').finally(() => { delete globalThis.document; });
+  const attrs = new Map();
+  const label = {
+    hasAttribute: key => attrs.has(key), setAttribute: (key, value) => attrs.set(key, value),
+    removeAttribute: key => attrs.delete(key),
+  };
+  const line = { label, letters: [{ from: 1000, duration: 80 }], visible: -1, end: 1080,
+    completed: { setAttribute() {} }, animated: { replaceChildren() {} } };
+  const letter = Object.assign(Object.create(InkLetter.prototype), { lines: [line] });
+  letter.setElapsed(Infinity);
+  letter.setElapsed(0);
+  assert.equal(attrs.get('visibility'), 'hidden');
+  letter.setElapsed(Infinity);
+  assert.equal(attrs.has('visibility'), false);
+});
+
 test('an older letter preference preserves the complete message in a floating letter', () => {
   const message = '愿'.repeat(120) + '\n平安。';
   const card = giftData({ language: 'zh', to: '小星', message, signature: '星灯', paper: true });

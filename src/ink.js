@@ -615,7 +615,9 @@ export class InkLetter {
       // Only the line being written carries a mask; lines still waiting stay hidden. Masking
       // the whole letter at once made the first rewrite after a regather drop two frames.
       const masked = visible >= 0 || index > 0;
-      if (masked !== line.label.hasAttribute('mask')) {
+      // Both finished and future lines are unmasked. On replay the latter must
+      // be hidden again even though their mask attribute has not changed.
+      if (masked !== line.label.hasAttribute('mask') || (!masked && !line.label.hasAttribute('visibility'))) {
         if (masked) {
           line.label.setAttribute('mask', `url(#${line.mask})`);
           line.label.removeAttribute('visibility');

@@ -1,6 +1,7 @@
 import { CameraSession } from './camera.js';
-import { HandTracking, PoseHold } from './gestures.js';
+import { HandTracking, PhotoSelection } from './gestures.js';
 import { cardAfter } from './card-policy.js';
+import { createPhotoViewer } from './photo-viewer.js';
 import { backdrops, cleanCaption, giftData, inks, letterContent, palettes, t, tracks } from './gift-data.js';
 import { BUILD_MS, CLIMB_MS, CREDIT_MS, GiftScene } from './gift-scene.js';
 
@@ -11,7 +12,6 @@ import { mountGuide } from './gesture-guide/index.js';
 import { icon } from './icons.js';
 import { isMobileDevice } from './viewer-device.js';
 
-const LETTER_DELAY_MS = 780;
 const CHROME_IDLE_MS = 2200;
 
 const topperNames = {
@@ -82,9 +82,11 @@ function shell(creator, viewer = false) {
             ${creator ? button('dock-toggle', 'sliders', 'settings') : ''}
             ${viewer ? button('motion-toggle', 'pause', 'motionPause') : ''}
             ${button('play-audio', 'play', 'play')}
-            ${button('gesture-toggle', 'hand', 'camera')}
             ${button('meteor-toggle', 'meteor', 'meteor')}
-            ${button('letter-toggle', 'email', 'edition')}
+            ${button('gesture-toggle', 'hand', 'camera')}
+            <button class="round-action" type="button" id="letter-toggle" data-label="card" aria-controls="gift-letter" hidden>
+              ${icon('email')}<span data-text="card"></span>
+            </button>
             ${button('shape-heart', 'heart', 'heart')}
             ${button('shape-burst', 'burst', 'burst')}
             ${button('view-reset', 'refresh', 'reset')}
@@ -127,13 +129,19 @@ function shell(creator, viewer = false) {
       </div>
     </dialog>
     <dialog id="memory-dialog" class="memory-dialog" aria-label="Photo">
-      <figure><img id="memory-image" alt="" /></figure>
-      <div id="memory-caption" class="memory-caption" hidden></div>
-      <div class="memory-controls">
-        ${button('memory-previous', 'left', 'previous')}
-        <output id="memory-counter"></output>
-        ${button('memory-next', 'right', 'next')}
-        ${button('memory-close', 'close', 'close')}
+      <div class="memory-shade" aria-hidden="true"></div>
+      <figure>
+        <div class="memory-mat"></div>
+        <div class="memory-crop"><img id="memory-image" alt="" /></div>
+      </figure>
+      <div class="memory-footer">
+        <div id="memory-caption" class="memory-caption" hidden></div>
+        <div class="memory-controls">
+          ${button('memory-previous', 'left', 'previous')}
+          <output id="memory-counter"></output>
+          ${button('memory-next', 'right', 'next')}
+          ${button('memory-close', 'close', 'close')}
+        </div>
       </div>
     </dialog>
     <p class="brand-credit" data-text="brandCredit"></p>
@@ -146,7 +154,7 @@ export function mountGift(root, initial, assets, options = {}) {
   const creator = Boolean(options.creator) && !phone;
   root.classList.add('everlight');
   root.dataset.device = phone && !creator ? 'phone' : 'desktop';
-  if (phone) root.dataset.card = 'hidden';
+  root.dataset.card = cardAfter(undefined, creator ? 'edit' : 'intro');
   root.dataset.view = creator ? 'studio' : 'gift';
   root.dataset.phase = creator ? 'complete' : 'credit';
   root.innerHTML = shell(creator, phone && !creator);
@@ -206,12 +214,12 @@ export function mountGift(root, initial, assets, options = {}) {
   let custom = { ...options.custom };
   let medians = options.medians;
   let scene, camera, showStart, showStage;
+  const viewer = createPhotoViewer(photoDialog, orbs, reduced);
   let shape = 'tree';
   let media = [];
   // Decoded photos stay referenced so opening one does not decode it again.
   const decodedPhotos = new Map();
   let selected = -1;
-  let highlighted = null;
   let backdropRequest = 0;
   let mediaRequest = 0;
   let trackRequest = 0;
@@ -311,8 +319,7 @@ export function mountGift(root, initial, assets, options = {}) {
   let writingStart;
   function updateLetter() {
     letter.update(letterContent(current), medians);
-    if (showStage === 'awaiting-letter') letter.start();
-    else if (showStart === undefined) letter.finish();
+    if (writingStart === undefined) letter.finish();
   }
 
   async function setBackdrop(key) {
@@ -455,22 +462,7 @@ export function mountGift(root, initial, assets, options = {}) {
     options.onSettings?.(current);
   }
 
-  // Write the finished blessing out again. Only the three-finger gesture asks for this:
-  // re-forming the tree (gather, heart back to tree) never touches the card.
-  function rewriteLetter() {
-    if (reduced || showStart !== undefined || showStage === 'awaiting-letter') return;
-    writingStart = undefined;
-    letter.start();
-    showStart = performance.now() - BUILD_MS - LETTER_DELAY_MS;
-    enterPhase('writing');
-  }
-
-  // Three fingers: bring the card up and write it out again, letter by letter.
   let pinchBase;
-  function showCardByHand() {
-    if (showStart === undefined && showStage !== 'awaiting-letter') rewriteLetter();
-    revealLetter(true);
-  }
 
   function setShape(next) {
     shape = next;
@@ -483,22 +475,16 @@ export function mountGift(root, initial, assets, options = {}) {
     const key = next === 'cloud' ? 'gather' : 'burst';
     setLabel(el('shape-burst'), key);
     updateSwipeHint();
-    highlight(null);
-  }
-
-  function highlight(button) {
-    if (highlighted === button) return;
-    highlighted?.classList.remove('targeted');
-    highlighted = button;
-    highlighted?.classList.add('targeted');
+    selection.clear();
   }
 
   const diagnostics = gestureDiagnostics(root, () => ({
     scene, mode: guide.dialog.open ? 'guide' : photoDialog.open ? 'photo'
       : camera ? shape === 'cloud' ? 'carousel' : 'gestures' : 'manual',
   }));
-  const hold = new PoseHold((target) => {
-    highlight(target);
+  const selection = new PhotoSelection((target, old) => {
+    old?.classList.remove('targeted');
+    target?.classList.add('targeted');
     if (target) diagnostics.event('point:highlight');
   });
   const tracker = new HandTracking({
@@ -506,18 +492,21 @@ export function mountGift(root, initial, assets, options = {}) {
       if (guide.dialog.open || cameraDialog.open) return;
       if (photoDialog.open) {
         if (pose === 'fist') {
-          photoDialog.close();
+          closePhoto();
           diagnostics.event('fist:close');
         }
         return;
       }
-      if (pose === 'palm' && shape === 'cloud' && highlighted) {
-        openPhoto(Number(highlighted.dataset.index));
-        diagnostics.event('palm:photo');
+      if (pose === 'palm' && shape === 'cloud') {
+        const selectedOrb = selection.consume();
+        if (selectedOrb) {
+          openPhoto(Number(selectedOrb.dataset.index), true);
+          diagnostics.event('palm:photo');
+        }
         return;
       }
       if (pose === 'three') {
-        showCardByHand();
+        revealLetter(true);
         diagnostics.event('three:card');
         return;
       }
@@ -554,7 +543,7 @@ export function mountGift(root, initial, assets, options = {}) {
       scene.scaleBy(ratio);
       diagnostics.event(ratio > 1 ? 'enlarge' : 'shrink');
     },
-    onLost() { hold.reset(); highlight(null); },
+    onLost() { selection.clear(); },
   });
 
   function cameraState(state) {
@@ -626,20 +615,19 @@ export function mountGift(root, initial, assets, options = {}) {
     const cursor = el('gesture-cursor');
     cursor.hidden = !pointer || shape !== 'cloud' || photoDialog.open;
     if (cursor.hidden) {
-      hold.reset();
+      selection.suspend();
       return;
     }
     const x = pointer.x * scene.width;
     const y = pointer.y * scene.height;
     cursor.style.transform = `translate(${x}px, ${y}px)`;
     const target = scene.findOrb(x, y);
-    hold.update(target ?? null, now);
+    selection.update(target ?? null, now);
   }
 
   function updateSwipeHint() {
     // Phones always say how to reach the blessing: swipe up to show it, down to hide it.
-    swipeHint.hidden = root.dataset.device !== 'phone' || shape !== 'tree'
-      || !['awaiting-letter', 'letter-in', 'writing', 'complete'].includes(showStage);
+    swipeHint.hidden = !phone || shape !== 'tree' || showStage !== 'complete';
     const hintKey = root.dataset.card === 'shown' ? 'swipeDown' : 'swipeUp';
     if (swipeHint.dataset.text !== hintKey) {
       swipeHint.dataset.text = hintKey;
@@ -647,16 +635,20 @@ export function mountGift(root, initial, assets, options = {}) {
     }
     swipeHint.setAttribute('aria-expanded', String(root.dataset.card === 'shown'));
     const button = el('letter-toggle');
-    button.hidden = !frontDesign();
-    button.setAttribute('aria-controls', 'gift-letter');
+    button.hidden = phone || root.dataset.view === 'studio';
     button.setAttribute('aria-expanded', String(root.dataset.card === 'shown'));
   }
 
   function revealLetter(shown) {
+    if (showStart !== undefined) return;
     root.dataset.card = cardAfter(root.dataset.card, shown ? 'show' : 'hide');
-    if (shown && showStage === 'awaiting-letter') {
-      showStart = performance.now() - BUILD_MS;
-      enterPhase('letter-in');
+    if (shown && !reduced) {
+      letter.start();
+      writingStart = performance.now();
+    } else {
+      writingStart = undefined;
+      if (shown) letter.finish();
+      else letter.parkQuill();
     }
     updateSwipeHint();
   }
@@ -688,28 +680,20 @@ export function mountGift(root, initial, assets, options = {}) {
   function enterPhase(phase) {
     if (showStage === phase) return;
     showStage = phase;
-    if (['writing', 'awaiting-letter', 'complete'].includes(phase)) showGestureHint();
+    if (phase === 'complete') showGestureHint();
     root.dataset.phase = phase;
     if (phase === 'complete' && phoneViewer && !phoneGestures) announce('cameraTouchOnly');
     el('show-credit').hidden = phase !== 'credit' && phase !== 'dissolve';
-    el('skip-show').hidden = phase === 'complete' || phase === 'awaiting-letter';
-    if (frontDesign() && ['letter-in', 'writing', 'complete'].includes(phase)) {
-      // On a phone the finished blessing stays up until the recipient swipes it away.
-      if (phase !== 'complete') revealLetter(true);
-      else if (!phone) revealLetter(false);
-    }
+    el('skip-show').hidden = phase === 'complete';
     updateSwipeHint();
-    if (phase === 'complete') {
-      writingStart = undefined;
-      letter.finish();
-      el('letter-scroll').scrollTop = 0;
-    }
   }
 
   function replay() {
     announce();
     if (dock && !dock.hidden) el('dock-toggle').click();
-    if (frontDesign()) revealLetter(false);
+    root.dataset.card = cardAfter(root.dataset.card, 'intro');
+    writingStart = undefined;
+    letter.parkQuill();
     setShape('tree');
     scene?.resetView();
     if (reduced) {
@@ -718,8 +702,6 @@ export function mountGift(root, initial, assets, options = {}) {
     }
     showStart = performance.now();
     scene?.replay(showStart);
-    writingStart = undefined;
-    letter.start();
     enterPhase('credit');
   }
 
@@ -743,17 +725,16 @@ export function mountGift(root, initial, assets, options = {}) {
       if (elapsed < CREDIT_MS - 200) enterPhase('credit');
       else if (elapsed < CREDIT_MS + 100) enterPhase('dissolve');
       else if (elapsed < BUILD_MS) enterPhase('climb');
-      else if (phone && !frontDesign() && root.dataset.card === 'hidden' && !['letter-in', 'writing'].includes(showStage)) {
-        showStart = undefined;
-        enterPhase('awaiting-letter');
-      } else if (elapsed < BUILD_MS + LETTER_DELAY_MS) {
-        enterPhase('letter-in');
-      } else {
-        enterPhase('writing');
-        writingStart ??= now;
-        const written = now - writingStart;
-        letter.setElapsed(written);
-        if (written >= (letter.total ?? 2000)) finishShow();
+      else finishShow();
+    }
+    // Handwriting has its own clock. Finishing a card never restarts or ends the tree show.
+    if (writingStart !== undefined && !document.hidden) {
+      const written = Math.max(0, now - writingStart);
+      if (written < (letter.total ?? 2000)) letter.setElapsed(written);
+      else {
+        writingStart = undefined;
+        letter.finish();
+        el('letter-scroll').scrollTop = 0;
       }
     }
     updatePresentation(now);
@@ -762,7 +743,8 @@ export function mountGift(root, initial, assets, options = {}) {
   }
 
   function changeShape(next) {
-    if (showStart !== undefined || showStage === 'awaiting-letter') finishShow();
+    if (showStart !== undefined) finishShow();
+    if (next === 'cloud' && root.dataset.view !== 'studio') revealLetter(false);
     setShape(next);
   }
 
@@ -783,33 +765,42 @@ export function mountGift(root, initial, assets, options = {}) {
     renderInkCaption(box, text, maxW);
   }
 
-  function openPhoto(index) {
-    if (!media[index]) return;
-    selected = index;
+  function openPhoto(index, byHand = false) {
     const item = media[index];
-    const image = el('memory-image');
-    image.decoding = 'async';
-    image.src = item.url;
+    const image = item && decodedPhotos.get(item.url);
+    if (!image || guide.dialog.open || (photoDialog.open && !viewer.settled)) return;
+    if (photoDialog.open && selected === index) return;
+    selected = index;
+    image.id = 'memory-image';
     image.alt = item.caption || photoLabel(index);
+    el('memory-image').replaceWith(image);
     el('memory-counter').value = `${index + 1} / ${media.length}`;
     el('memory-previous').hidden = el('memory-next').hidden = media.length < 2;
+    viewer.show(scene?.orbs[index], image, byHand);
+    selection.clear();
     renderPhotoCaption(item.caption);
-    if (photoDialog.open) return;
-    // Decode off the main thread first, so the first frame of the dialog does not stall.
-    const show = () => { if (selected === index && !photoDialog.open && !guide.dialog.open) photoDialog.showModal(); };
-    Promise.race([image.decode(), new Promise((done) => setTimeout(done, 180))]).then(show, show);
+  }
+
+  function closePhoto() {
+    selection.clear();
+    viewer.close();
   }
 
   async function orbThumbnail(url, canvas) {
     try {
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = url;
-      await image.decode();
+      let image = decodedPhotos.get(url);
+      if (!image) {
+        image = new Image();
+        image.decoding = 'async';
+        image.src = url;
+        await image.decode();
+        if (!canvas.isConnected) return;
+        decodedPhotos.set(url, image);
+      }
       const side = Math.min(image.naturalWidth, image.naturalHeight);
       canvas.getContext('2d').drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2,
         side, side, 0, 0, canvas.width, canvas.height);
-      decodedPhotos.set(url, image);
+      canvas.parentElement.disabled = false;
     } catch { /* the orb keeps its frame */ }
   }
 
@@ -824,6 +815,8 @@ export function mountGift(root, initial, assets, options = {}) {
       return url ? { url, caption: cleanCaption(current.captions?.[index] || '') } : null;
     }))).filter(Boolean);
     if (request !== mediaRequest) return;
+    selection.clear();
+    if (photoDialog.open) viewer.dismiss();
     media = resolved;
     for (const url of decodedPhotos.keys()) if (!media.some((item) => item.url === url)) decodedPhotos.delete(url);
     const nodes = media.map((item, index) => {
@@ -837,13 +830,13 @@ export function mountGift(root, initial, assets, options = {}) {
       const thumb = document.createElement('canvas');
       thumb.width = thumb.height = 192;
       button.append(thumb);
+      button.disabled = true;
       void orbThumbnail(item.url, thumb);
       button.addEventListener('click', () => openPhoto(index));
       return button;
     });
     orbs.replaceChildren(...nodes);
     scene?.setOrbs(nodes);
-    if (photoDialog.open && media[selected]) renderPhotoCaption(media[selected].caption);
   }
 
   function setData(next, images, local = {}) {
@@ -918,7 +911,7 @@ export function mountGift(root, initial, assets, options = {}) {
   });
   el('letter-toggle').addEventListener('click', () => revealLetter(root.dataset.card !== 'shown'));
   root.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && frontDesign() && !photoDialog.open && !cameraDialog.open && !guide.dialog.open && root.dataset.card === 'shown') {
+    if (event.key === 'Escape' && root.dataset.view !== 'studio' && !photoDialog.open && !cameraDialog.open && !guide.dialog.open && root.dataset.card === 'shown') {
       revealLetter(false);
       el('letter-toggle').focus();
     }
@@ -940,15 +933,19 @@ export function mountGift(root, initial, assets, options = {}) {
   });
   el('stop-camera').addEventListener('click', stopCamera);
   root.querySelector('[data-close="gesture-dialog"]').addEventListener('click', () => cameraDialog.close());
-  el('memory-close').addEventListener('click', () => photoDialog.close());
+  el('memory-close').addEventListener('click', closePhoto);
   el('memory-previous').addEventListener('click', () => openPhoto((selected + media.length - 1) % media.length));
   el('memory-next').addEventListener('click', () => openPhoto((selected + 1) % media.length));
-  photoDialog.addEventListener('click', (event) => { if (event.target === photoDialog) photoDialog.close(); });
+  photoDialog.addEventListener('click', (event) => { if (event.target === photoDialog) closePhoto(); });
+  photoDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closePhoto();
+  });
   photoDialog.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft') el('memory-previous').click();
     if (event.key === 'ArrowRight') el('memory-next').click();
   });
-  photoDialog.addEventListener('close', () => highlight(null));
+  photoDialog.addEventListener('close', () => { if (!photoDialog.open) selection.clear(); });
   window.addEventListener('resize', () => {
     if (photoDialog.open && media[selected]) renderPhotoCaption(media[selected].caption);
   });
@@ -1046,6 +1043,9 @@ export function mountGift(root, initial, assets, options = {}) {
   function preview(active) {
     if (!creator) return;
     root.dataset.view = active ? 'preview' : 'studio';
+    root.dataset.card = cardAfter(root.dataset.card, active ? 'intro' : 'edit');
+    writingStart = undefined;
+    if (!active) letter.finish();
     el('leave-preview').hidden = !active;
     updateSwipeHint();
     if (active) void beginShow();
@@ -1076,6 +1076,7 @@ export function mountGift(root, initial, assets, options = {}) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     try {
       scene = new GiftScene(stage, canvas, { ...options.performance, phone, materialPreset });
+      scene.photoViewer = viewer;
       scene.setTopper(current.topper, customShape());
       scene.setColors(current.colors, true);
       scene.setBackground(current.background);

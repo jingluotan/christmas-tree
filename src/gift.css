@@ -172,6 +172,7 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   border-color: #fff0ca;
   box-shadow: inset 0 0 0 2px #6041278c, 0 0 15px #f1c99470;
 }
+.memory-orb.in-flight { opacity: 0 !important; pointer-events: none !important; }
 #stage-error { position: absolute; inset: 40% 10% auto; text-align: center; color: var(--muted); }
 .gift-dock {
   position: absolute;
@@ -183,7 +184,7 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   transition: opacity .4s;
   pointer-events: none;
 }
-[data-phase="credit"] .gift-dock, [data-phase="dissolve"] .gift-dock, [data-phase="climb"] .gift-dock, [data-phase="letter-in"] .gift-dock {
+[data-phase="credit"] .gift-dock, [data-phase="dissolve"] .gift-dock, [data-phase="climb"] .gift-dock {
   visibility: hidden;
   opacity: 0;
 }
@@ -207,6 +208,16 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   transition: background-color .18s, border-color .18s, color .18s, transform .18s;
 }
 .round-action svg { pointer-events: none; }
+#letter-toggle {
+  display: inline-flex;
+  width: auto;
+  padding-inline: 13px;
+  gap: 7px;
+  border-radius: 24px;
+  font-size: 14px;
+  letter-spacing: .02em;
+}
+#letter-toggle svg { width: 17px; height: 17px; }
 .round-action[aria-pressed="true"], .round-action[aria-expanded="true"], .round-action[data-playing] {
   border-color: #bd847c;
   color: #fff0d8;
@@ -329,7 +340,6 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   display: flex;
   flex-direction: column;
 }
-[data-phase="letter-in"] .ink { opacity: 0; }
 .letter-writing { position: relative; flex: 1; min-height: 0; }
 .ink-quill {
   position: absolute;
@@ -353,7 +363,7 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   overscroll-behavior: contain;
   padding: 0 0 5px;
 }
-[data-phase="writing"] .letter-scroll { scrollbar-color: transparent transparent; }
+.gift-letter:has(.is-writing) .letter-scroll { scrollbar-color: transparent transparent; }
 .ink svg { display: block; overflow: visible; filter: drop-shadow(0 1px 1px #0b050ceb); }
 .ink text { fill: var(--ink, #f4c978); fill-opacity: .90; }
 .ink .ink-title { fill: color-mix(in srgb, var(--ink, #f4c978) 66%, white); fill-opacity: 1; }
@@ -424,7 +434,7 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   box-shadow: 0 0 10px 2px #f4ac91;
 }
 .credit-lights i:nth-child(odd) { opacity: .65; }
-.gift-dialog, .memory-dialog {
+.gift-dialog {
   color: #f8e5df;
   background: #271729;
   border: 1px solid #d8987880;
@@ -433,20 +443,67 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   max-width: min(90vw, 495px);
   box-shadow: 0 20px 70px #110818c2;
 }
-.gift-dialog::backdrop, .memory-dialog::backdrop { background: #0e0814c0; backdrop-filter: blur(7px); }
+.gift-dialog::backdrop { background: #0e0814c0; backdrop-filter: blur(7px); }
 .gift-dialog h2 { margin: 0 0 15px; font: 400 32px "Cormorant", Georgia, serif; }
 .gift-dialog p { color: #e4c4c6; font-size: 14px; line-height: 1.55; }
 .dialog-actions { display: flex; gap: 8px; justify-content: end; }
 .dialog-actions button:last-child { background: #783d54; }
-.memory-dialog { max-width: min(88vw, 960px); text-align: center; }
-.memory-dialog figure {
-  display: inline-block;
-  margin: 0 auto;
-  padding: 8px;
-  background: linear-gradient(130deg, #f4c597, #845140 40%, #e8b488 64%, #ba805e);
-  border-radius: 7px;
+.memory-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: #f8e5df;
+  background: transparent;
+  text-align: center;
 }
-.memory-dialog img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 4px; }
+.memory-dialog::backdrop { background: transparent; }
+.memory-dialog:focus { outline: none; }
+.everlight:has(> .memory-dialog[open]) .gift-dock { opacity: 0; }
+.memory-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #0f0919c9;
+  will-change: opacity;
+}
+.memory-dialog figure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  will-change: transform, opacity;
+}
+.memory-mat {
+  position: absolute;
+  inset: -8px;
+  background: linear-gradient(145deg, #fff1c2, #c59962 19%, #79502f 40%, #c19a65 74%, #f0d39b 90%, #825734);
+  border: 1px solid #d7ad74;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px #6041278c, inset 0 0 0 3px #ffe3a07a, 0 13px 42px #080508b0;
+  will-change: transform;
+}
+.memory-crop { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; will-change: transform; }
+.memory-dialog img { display: block; width: 100%; height: 100%; will-change: transform; }
+.memory-footer {
+  position: absolute;
+  inset-inline: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s, visibility .12s;
+}
+.memory-dialog[data-flight="open"] .memory-footer {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .24s ease-out;
+}
 .memory-caption {
   display: flex;
   justify-content: center;
@@ -458,10 +515,8 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
 .ink-caption-svg { display: block; max-width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 1px 2px #0b050ceb); }
 .ink-caption-text { fill: var(--ink, #f4c978); fill-opacity: .94; }
 .memory-controls { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 12px; }
-.memory-controls button { width: 33px; height: 33px; }
+.memory-controls button { width: 36px; height: 36px; }
 @media (max-width: 730px) {
-  .memory-dialog { max-width: min(94vw, 420px); padding: 14px; }
-  .memory-dialog img { max-height: 55vh; }
   .memory-caption { margin-top: 12px; }
 }
 @media (max-width: 1160px) {
@@ -574,11 +629,19 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
   margin: 0;
 }
 [data-front-design] .gift-header { position: absolute; inset: 0 0 auto; transition: opacity .35s; }
-[data-front-design]:not([data-card="shown"]) .letter-slot { opacity: 0; visibility: hidden; }
+.everlight:not([data-view="studio"])[data-card="hidden"] .letter-slot {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 [data-front-design][data-card="shown"] .letter-slot { z-index: 3; }
 [data-front-design][data-chrome="idle"] .gift-header,
-[data-front-design][data-chrome="idle"] .gift-dock { opacity: 0; pointer-events: none; }
-[data-front-design][data-chrome="idle"] :is(.gift-header, .gift-dock) * { pointer-events: none; }
+[data-front-design][data-chrome="idle"] .gift-dock > :not(.dock-actions),
+[data-front-design][data-chrome="idle"] .dock-actions > :not(#gesture-toggle, #letter-toggle) {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-front-design][data-chrome="idle"] .gift-header * { pointer-events: none; }
 @media (max-width: 374px) {
   [data-front-design][data-device="phone"] .round-action { width: 34px; height: 34px; }
   [data-front-design][data-device="phone"] .dock-actions { gap: 4px; }
@@ -587,8 +650,9 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
 [data-device="phone"] .show-credit .credit-brand { font-size: clamp(44px, 14vw, 64px); }
 /* The blessing steps aside while the tree is burst open. It stays painted on its own layer at
    a near-zero opacity: hiding it fully forced a 70-140 ms re-raster of the inked SVG on regather. */
-.letter-slot { transition: opacity .65s, translate .8s; will-change: opacity; }
-[data-shape="cloud"] .letter-slot { opacity: .002; pointer-events: none; }
+.everlight .letter-slot { transition: opacity .8s ease, translate .8s, visibility .8s; will-change: opacity; }
+.everlight:is([data-phase="credit"], [data-phase="dissolve"], [data-phase="climb"]) .letter-slot { transition: none; }
+[data-view="studio"][data-shape="cloud"] .letter-slot { opacity: .002; pointer-events: none; }
 /* Studio: the 3D canvas spans the whole window behind the panel and letter, so bursts and
    ripples reach both screen edges; the panel and letter float above it. */
 @media (min-width: 731px) {
