@@ -1,4 +1,5 @@
 const HOLD_MS = 300;
+const FIRST_FOCUS_MS = 100;
 // Slow inference (a few frames a second) still needs two agreeing samples, not three or four.
 const SLOW_HOLD_MS = 180;
 const SLOW_INTERVAL = 110;
@@ -119,7 +120,7 @@ export class PoseHold {
     return this.interval > SLOW_INTERVAL ? SLOW_HOLD_MS : HOLD_MS;
   }
 
-  update(pose, time) {
+  update(pose, time, dwellMs) {
     if (this.previous !== null && time - this.previous > GAP_MS) this.reset();
     if (this.previous !== null) {
       const step = time - this.previous;
@@ -131,7 +132,7 @@ export class PoseHold {
       this.since = time;
       this.sent = false;
     }
-    if (pose && !this.sent && time - this.since >= this.holdMs) {
+    if (pose && !this.sent && time - this.since >= (dwellMs ?? this.holdMs)) {
       this.sent = true;
       this.trigger(pose);
     }
@@ -153,7 +154,11 @@ export class PhotoSelection {
     this.onChange(target, old);
   }
 
-  update(target, now) { this.hold.update(target, now); }
+  update(target, now) {
+    // The carousel moves under the pointer. Acquire the first highlight quickly,
+    // then require the normal dwell to switch photos. A palm still confirms it.
+    this.hold.update(target, now, this.target ? undefined : FIRST_FOCUS_MS);
+  }
   suspend() { this.hold.reset(); }
   clear() { this.suspend(); this.select(null); }
   consume() {
@@ -166,6 +171,16 @@ export class PhotoSelection {
 const TRACK_TIMEOUT = GAP_MS;
 const MOTION_RADIUS = 0.035;
 const clamp = (value) => Math.max(0, Math.min(1, value));
+
+// Start each point at screen centre. A quarter of the camera width and a third
+// of its height are equal physical travel on a 4:3 feed. Near an edge use only
+// 80% of the remaining room so a raised finger can still reach the top.
+function pointAxis(origin, position, travel) {
+  const delta = position - origin;
+  const room = delta < 0 ? origin : 1 - origin;
+  const reach = Math.min(travel, Math.max(.08, room * .8));
+  return clamp(.5 + .5 * delta / reach);
+}
 
 function palmCenter(hand) {
   const knuckles = [0, 5, 9, 13, 17];
@@ -207,7 +222,7 @@ export class HandTracking {
     this.anchor = this.center = null;
     this.span = null;
     this.movingUntil = 0;
-    this.pointTarget = this.cursor = null;
+    this.pointOrigin = this.pointTarget = this.cursor = null;
     this.lastPose = this.firedPose = null;
     this.endPinch();
     this.hold.reset();
@@ -308,10 +323,13 @@ export class HandTracking {
 
     if (pointing) {
       const tip = visible[0][8];
-      const normalize = (coordinate) => clamp((coordinate - 0.12) / 0.76);
-      this.pointTarget = { x: normalize(1 - tip.x), y: normalize(tip.y) };
+      this.pointOrigin ??= { x: tip.x, y: tip.y };
+      this.pointTarget = {
+        x: 1 - pointAxis(this.pointOrigin.x, tip.x, .25),
+        y: pointAxis(this.pointOrigin.y, tip.y, 1 / 3),
+      };
     } else {
-      this.pointTarget = this.cursor = null;
+      this.pointOrigin = this.pointTarget = this.cursor = null;
     }
   }
 

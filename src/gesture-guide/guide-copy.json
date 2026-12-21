@@ -72,8 +72,8 @@
         "en": "Pick a photo"
       },
       "desc": {
-        "zh": "散开后如有照片，伸出食指指向一张，停到高亮后张掌。",
-        "en": "After a burst, point at a photo with one index finger until it lights up, then open your palm."
+        "zh": "散开后伸出食指，光标从屏幕中央开始。移到照片上，等它高亮后张掌打开。",
+        "en": "After a burst, raise one finger. Move the cursor from the centre to a photo. When it lights up, open your palm."
       }
     },
     {

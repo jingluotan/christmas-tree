@@ -154,7 +154,7 @@ Tap the **hand** under the tree, allow camera access and hold a pose for about 0
 | Open palm | Scatter the tree, or open a highlighted photo. |
 | Fist | Gather the tree, or close a photo. While a photo is open, only the fist is active. |
 | V sign | Form a heart with the particles. |
-| Point with the index finger, thumb tucked | Highlight a photo after scattering. Open your palm to view it. |
+| Point with the index finger, thumb tucked | After scattering, raise your finger to start the cursor in the centre. Move it over a photo, then open your palm when it lights up. |
 | Move one hand | Turn or tilt the tree, or spin the carousel. |
 | Two hands, desktop | Spread apart to zoom in. Move together to zoom out. |
 | Thumb and index finger, phone | Curl the other fingers. Spread to zoom in or pinch to zoom out, in front of the camera. |

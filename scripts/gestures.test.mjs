@@ -107,6 +107,67 @@ test('a highlighted photo is consumed once and a palm after closing cannot reope
   assert.equal(selection.consume(), null, 'selecting again needs a fresh dwell');
 });
 
+test('a moving thumbnail can gain focus on a short pass without a brush stealing it', () => {
+  const changes = [];
+  const selection = new PhotoSelection(target => changes.push(target));
+  const photo = {}, other = {};
+  selection.update(other, 0);
+  selection.update(null, 50);
+  selection.update(photo, 100);
+  selection.update(photo, 210);
+  assert.deepEqual(changes, [photo]);
+  selection.update(other, 300);
+  selection.update(other, 450);
+  assert.equal(selection.target, photo, 'switching takes a deliberate dwell');
+  selection.update(other, 620);
+  selection.suspend();
+  assert.equal(selection.consume(), other);
+  assert.equal(selection.consume(), null);
+});
+
+function pointAt(x, y) {
+  const tip = hand('point')[8];
+  return hand('point', x - tip.x, y - tip.y);
+}
+
+test('a naturally raised finger starts at centre and still reaches both edges on each axis', () => {
+  const { tracking, feed } = fixture();
+  feed(0, 99, () => [pointAt(.48, .16)], true);
+  assert.deepEqual(tracking.frame(100, .016), { x: .5, y: .5 });
+  feed(132, 132, () => [pointAt(.74, .02)], true);
+  const topLeft = tracking.frame(280, .18);
+  assert.ok(topLeft.x < .02 && topLeft.y < .02);
+  feed(297, 297, () => [pointAt(.22, .51)], true);
+  const bottomRight = tracking.frame(480, .2);
+  assert.ok(bottomRight.x > .98 && bottomRight.y > .98);
+});
+
+test('a fingertip that stays high in the camera, as in a recorded hand, still reaches the photo ring', () => {
+  // Recorded index fingertip: raised at y 0.16, then dipping only to y 0.27 to aim at a photo.
+  const { tracking, feed } = fixture();
+  feed(0, 99, () => [pointAt(.50, .16)], true);
+  feed(132, 132, () => [pointAt(.42, .27)], true);
+  const cursor = tracking.frame(400, .3);
+  assert.ok(cursor.y > .6, `cursor reaches the lower half where the ring is, got ${cursor.y}`);
+  assert.ok(cursor.x > .6 && cursor.x < .75, `mirrored x follows the finger, got ${cursor.x}`);
+});
+
+test('pointing again after a palm, a lost hand or a closed photo uses a fresh centre', () => {
+  const { tracking, feed } = fixture();
+  const centre = { x: .5, y: .5 };
+  feed(0, 99, () => [pointAt(.48, .16)], true);
+  feed(132, 165, () => [hand('palm')], true);
+  feed(198, 198, () => [pointAt(.7, .3)], true);
+  assert.deepEqual(tracking.frame(200, .016), centre);
+  tracking.receive([], 220, true, false);
+  feed(250, 349, () => [pointAt(.3, .21)], true);
+  assert.deepEqual(tracking.frame(350, .016), centre);
+  tracking.receive([pointAt(.6, .25)], 380, true, true);
+  assert.equal(tracking.frame(385, .016), null);
+  tracking.receive([pointAt(.5, .42)], 400, true, false);
+  assert.deepEqual(tracking.frame(405, .016), centre);
+});
+
 test('pointing reserves the cursor, interpolates on render frames and clears on tracking loss', () => {
   const { tracking, feed, poses, orbit, losses } = fixture();
   feed(0, 99, () => [hand('point')], true);
