@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#EAD09E" stroke-width="1.1" opacity="0.55">
+    <path d="M60 22 L60 16"/>
+    <path d="M40 27 L35 21"/>
+    <path d="M80 27 L85 21"/>
+    <path d="M24 44 L17 41"/>
+    <path d="M96 44 L103 41"/>
+    <path d="M21 63 L14 65"/>
+    <path d="M99 63 L106 65"/>
+  </g>
+  <circle cx="60" cy="56" r="40" stroke="#EAD09E" stroke-width="0.9" stroke-dasharray="2 5" opacity="0.28"/>
+  <g transform="translate(0.0 3.0) scale(1.000)" stroke="#EAD09E" stroke-width="1.7" opacity="1.00">
+    <path d="M48 94 L47 81 C42 77 38 71 33 64 C29 59 32 54 36 56 C39 58 43 63 46 66
+             L44 43 C43 37 49 36 50 42 L53 59
+             L54 34 C54 27 61 27 61 34 L61 57
+             L65 36 C66 30 72 31 71 37 L68 59
+             L74 44 C76 38 82 40 79 46 L74 68
+             C73 75 71 79 69 83 L69 94"/>
+    <!-- delicate palm crease lines -->
+    <path d="M51 74 C56 70 63 70 67 73" stroke-width="1.05" opacity="0.42"/>
+    <path d="M48 67 C51 71 53 76 52 81" stroke-width="1.0" opacity="0.32"/>
+  </g>
+  <path d="M27.0 23.0 L28.0 26.0 L31.0 27.0 L28.0 28.0 L27.0 31.0 L26.0 28.0 L23.0 27.0 L26.0 26.0 Z" fill="#FFF2D6" stroke="none" opacity="0.90"/>
+  <path d="M94.0 24.5 L94.8 27.2 L97.5 28.0 L94.8 28.8 L94.0 31.5 L93.2 28.8 L90.5 28.0 L93.2 27.2 Z" fill="#FFF2D6" stroke="none" opacity="0.85"/>
+  <path d="M60.0 4.5 L60.8 7.2 L63.5 8.0 L60.8 8.8 L60.0 11.5 L59.2 8.8 L56.5 8.0 L59.2 7.2 Z" fill="#FFF2D6" stroke="none" opacity="0.88"/>
+  <circle cx="18.0" cy="52.0" r="1.20" fill="#EAD09E" stroke="none" opacity="0.65"/>
+  <circle cx="102.0" cy="54.0" r="1.20" fill="#EAD09E" stroke="none" opacity="0.65"/>
+  <circle cx="46.0" cy="17.0" r="1.00" fill="#EAD09E" stroke="none" opacity="0.60"/>
+  <circle cx="75.0" cy="16.0" r="1.00" fill="#EAD09E" stroke="none" opacity="0.60"/>
+</svg>

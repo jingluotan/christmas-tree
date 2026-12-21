@@ -1,0 +1,33 @@
+Example/
+frames/
+node_modules/
+dist/
+*.log
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+public/vision/vision_wasm*.js
+public/vision/vision_wasm*.wasm
+public/vision/vision_bundle.mjs
+
+# Published gifts: customer photos and the local gift index never go into git.
+.gifts/
+/gift-host.json
+/samples/
+/screens/
+/design/
+/deliveries/
+*.everlight-link.json
+* - QR.png
+* - poster.png
+* - link.txt
+*.zip
+!/public/launchers.zip
+**/Everlight/

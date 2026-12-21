@@ -1,0 +1,6 @@
+{
+  "provider": "cloudflare",
+  "cloudflare": { "project": "" },
+  "cos": { "bucket": "", "region": "ap-guangzhou", "domain": "" },
+  "defaultDays": 90
+}

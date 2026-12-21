@@ -1,0 +1,148 @@
+{
+  "title": {
+    "zh": "手势说明",
+    "en": "Gesture guide"
+  },
+  "buttonLabel": {
+    "zh": "手势说明",
+    "en": "Gesture guide"
+  },
+  "closeLabel": {
+    "zh": "关闭",
+    "en": "Close"
+  },
+  "hint": {
+    "en": "Turn on the camera with the hand button below the tree. Hold each pose still for about 0.3 seconds.",
+    "zh": "点树下的手形按钮开启摄像头。摆好手势，停留约 0.3 秒。"
+  },
+  "gestures": [
+    {
+      "id": 1,
+      "frames": [
+        "gesture-1-a.svg",
+        "gesture-1-b.svg"
+      ],
+      "title": {
+        "zh": "炸开",
+        "en": "Burst"
+      },
+      "desc": {
+        "zh": "张开手掌，圣诞树散开。选中照片时，张掌打开照片。",
+        "en": "Hold an open palm to scatter the tree or open a highlighted photo."
+      }
+    },
+    {
+      "id": 2,
+      "frames": [
+        "gesture-2-a.svg",
+        "gesture-2-b.svg"
+      ],
+      "title": {
+        "zh": "合拢成树",
+        "en": "Gather"
+      },
+      "desc": {
+        "zh": "握拳聚拢成树。查看大图时，只有握拳生效，用来关闭照片。",
+        "en": "Make a fist to gather the tree. In an open photo, only a fist works and closes it."
+      }
+    },
+    {
+      "id": 3,
+      "frames": [
+        "gesture-3-a.svg",
+        "gesture-3-b.svg"
+      ],
+      "title": {
+        "zh": "爱心",
+        "en": "Heart"
+      },
+      "desc": {
+        "zh": "伸出食指和中指，比 V 变成爱心。",
+        "en": "Hold up two fingers in a V to form a heart."
+      }
+    },
+    {
+      "id": 4,
+      "frames": [
+        "gesture-4-a.svg",
+        "gesture-4-b.svg"
+      ],
+      "title": {
+        "zh": "选中照片",
+        "en": "Pick a photo"
+      },
+      "desc": {
+        "zh": "散开后如有照片，伸出食指指向一张，停到高亮后张掌。",
+        "en": "After a burst, point at a photo with one index finger until it lights up, then open your palm."
+      }
+    },
+    {
+      "id": 5,
+      "frames": [
+        "gesture-5-a.svg",
+        "gesture-5-b.svg"
+      ],
+      "title": {
+        "zh": "旋转",
+        "en": "Rotate"
+      },
+      "desc": {
+        "zh": "单手移动可旋转和俯仰。散开后左右移动转动相册，伸食指时只选照片。",
+        "en": "Move one hand to turn or tilt. After a burst, move sideways to spin the carousel. Pointing selects instead."
+      }
+    },
+    {
+      "id": 6,
+      "frames": [
+        "gesture-6-a.svg",
+        "gesture-6-b.svg"
+      ],
+      "title": {
+        "zh": "放大、缩小",
+        "en": "Zoom"
+      },
+      "desc": {
+        "zh": "电脑上双手拉开放大，靠拢缩小。",
+        "en": "On a computer, move both hands apart to enlarge, together to shrink."
+      }
+    },
+    {
+      "id": 7,
+      "frames": [
+        "gesture-7-a.svg",
+        "gesture-7-b.svg"
+      ],
+      "title": {
+        "zh": "捏合缩放",
+        "en": "Pinch to zoom"
+      },
+      "desc": {
+        "zh": "手机上伸出拇指和食指，其余收起。张开放大，捏合缩小。",
+        "en": "On a phone, hold out thumb and index finger, others curled. Spread to enlarge, close to shrink."
+      }
+    },
+    {
+      "id": 8,
+      "frames": [
+        "gesture-8-a.svg",
+        "gesture-8-b.svg"
+      ],
+      "title": {
+        "zh": "三指：显示贺卡",
+        "en": "Three fingers: show card"
+      },
+      "desc": {
+        "zh": "伸出食指、中指和无名指，贺卡逐字出现。收起手指，贺卡淡出。",
+        "en": "Hold up index, middle and ring fingers to write out the card. Curl them to fade it away."
+      }
+    }
+  ],
+  "unavailable": {
+    "en": "Camera unavailable here. Open the link in Safari or Chrome, or use touch controls.",
+    "zh": "当前浏览器无法使用摄像头，请用 Safari 或 Chrome 打开链接，也可继续触摸操作。"
+  },
+  "file": {
+    "en": "For camera gestures, open the extracted gift with Everlight.app or Everlight.exe.",
+    "zh": "要使用摄像头手势，请先完整解压，再打开 Everlight.app 或 Everlight.exe。"
+  }
+}

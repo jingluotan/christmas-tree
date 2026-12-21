@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(80 24) rotate(6)" stroke="#EAD09E" stroke-width="1.2" opacity="0.52">
+    <rect x="-15" y="-12" width="30" height="24" rx="3"/>
+    <path d="M-9 6 L-3 -1 L2 4 L6 0 L10 6" stroke-width="1.0" opacity="0.65"/>
+    <circle cx="-6" cy="-5" r="2" stroke-width="1.0" opacity="0.65"/>
+  </g>
+  <g stroke="#EAD09E" stroke-width="1.7" opacity="1.00">
+    <!-- wrist & palm -->
+    <path d="M35 95 L35 84 C29 80 28 73 30 65 L35 55"/>
+    <path d="M58 95 L58 84 C64 80 67 73 66 64"/>
+    <!-- extended index finger pointing toward upper-right -->
+    <path d="M40 58 L54 36 C57 31 63 35 60 40 L49 60"/>
+    <!-- curled middle, ring, pinky -->
+    <path d="M49 60 C52 55 58 56 57 62 L54 67 C52 71 46 69 48 64"/>
+    <path d="M55 64 C58 59 64 61 62 66 L60 71 C58 75 52 73 54 68"/>
+    <path d="M61 68 C63 64 68 66 66 71 L64 75 C62 78 58 77 59 72"/>
+    <!-- thumb tucked gently across palm -->
+    <path d="M32 69 C35 62 43 60 46 64 C47 67 44 70 40 71 C37 72 34 74 33 77"/>
+  </g>
+</svg>

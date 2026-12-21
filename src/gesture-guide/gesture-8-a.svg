@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(93 34) rotate(6)" stroke="#EAD09E" stroke-width="1.1" stroke-dasharray="2.5 3" opacity="0.42">
+    <rect x="-14" y="-18" width="28" height="36" rx="2.5"/>
+  </g>
+  <g stroke="#EAD09E" stroke-width="1.7" opacity="1.00">
+    <!-- wrist & palm -->
+    <path d="M42 97 L42 85 C37 81 36 74 38 67 L41 62"/>
+    <path d="M68 97 L68 85 C72 81 73 76 71 70"/>
+    <!-- index, middle and ring fingers raised -->
+    <path d="M41 63 L37 37 C36 31 43 30 44 36 L48 60"/>
+    <path d="M48 60 L49 31 C49 25 56 25 56 31 L56 59"/>
+    <path d="M56 59 L60 37 C61 31 68 32 67 38 L63 62"/>
+    <!-- little finger curled -->
+    <path d="M63 63 C65 58 71 59 70 65 L68 71 C67 75 61 74 62 69"/>
+    <!-- thumb folded across the palm -->
+    <path d="M39 73 C43 67 52 66 56 69 C58 71 56 75 52 75 C47 75 43 76 40 79"/>
+  </g>
+</svg>

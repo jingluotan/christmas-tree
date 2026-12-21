@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 79 C36 93 84 93 104 79" stroke="#EAD09E" stroke-width="1.0" stroke-dasharray="2 3.5" opacity="0.38"/>
+  <path d="M58 86 C73 87 86 84 95 79" stroke="#EAD09E" stroke-width="1.35" opacity="0.82"/>
+  <path d="M89 78 L96 78.5 L93 85" stroke="#EAD09E" stroke-width="1.35" opacity="0.82"/>
+  <g transform="translate(-8.0 -2.0) scale(0.800)" stroke="#EAD09E" stroke-width="1.7" opacity="1.00">
+    <path d="M48 94 L47 81 C42 77 38 71 33 64 C29 59 32 54 36 56 C39 58 43 63 46 66
+             L44 43 C43 37 49 36 50 42 L53 59
+             L54 34 C54 27 61 27 61 34 L61 57
+             L65 36 C66 30 72 31 71 37 L68 59
+             L74 44 C76 38 82 40 79 46 L74 68
+             C73 75 71 79 69 83 L69 94"/>
+    <!-- delicate palm crease lines -->
+    <path d="M51 74 C56 70 63 70 67 73" stroke-width="1.05" opacity="0.42"/>
+    <path d="M48 67 C51 71 53 76 52 81" stroke-width="1.0" opacity="0.32"/>
+  </g>
+  <circle cx="99.0" cy="77.0" r="1.20" fill="#EAD09E" stroke="none" opacity="0.65"/>
+</svg>

@@ -1,0 +1,102 @@
+{
+  "categories": {
+    "friend": {
+      "en": "Friend",
+      "zh": "朋友"
+    },
+    "partner": {
+      "en": "Partner",
+      "zh": "恋人"
+    },
+    "family": {
+      "en": "Family",
+      "zh": "家人"
+    },
+    "colleague": {
+      "en": "Colleague",
+      "zh": "同事"
+    }
+  },
+  "templates": [
+    {
+      "id": "friend-1",
+      "category": "friend",
+      "label": {
+        "en": "Light & warm",
+        "zh": "轻松"
+      },
+      "en": "Merry Christmas!\nThanks for making this year a lot easier to laugh through.\nHope you get a few quiet days and good food this week.",
+      "zh": "圣诞快乐！\n谢谢你这一年陪我吐槽、陪我笑。\n祝这几天吃好睡好，什么都不用赶。"
+    },
+    {
+      "id": "friend-2",
+      "category": "friend",
+      "label": {
+        "en": "Catch up",
+        "zh": "叙旧"
+      },
+      "en": "Happy holidays, friend.\nWe don't talk every day, but I'm always glad when we do.\nLet's grab coffee or dinner soon in the new year.",
+      "zh": "节日快乐呀。\n平时不常联系，但每次聊起来还是很开心。\n新年找时间一起吃顿饭吧。"
+    },
+    {
+      "id": "partner-1",
+      "category": "partner",
+      "label": {
+        "en": "Everyday",
+        "zh": "日常"
+      },
+      "en": "Merry Christmas, love.\nMy favorite part of this year was just the ordinary days with you.\nHere's to more late dinners and slow mornings next year.",
+      "zh": "圣诞快乐。\n这一年最喜欢的，还是跟你在一起的普通日子。\n明年继续一起吃宵夜、睡懒觉。"
+    },
+    {
+      "id": "partner-2",
+      "category": "partner",
+      "label": {
+        "en": "Movie night",
+        "zh": "温暖"
+      },
+      "en": "You make winter feel a lot less cold.\nSave a night for us this week—no phones, just a good movie.\nLove you, and Merry Christmas.",
+      "zh": "有你在，冬天好像也没那么冷了。\n这周留一个晚上给我吧，不看手机，找部电影看。\n圣诞快乐，爱你。"
+    },
+    {
+      "id": "family-1",
+      "category": "family",
+      "label": {
+        "en": "Missing home",
+        "zh": "想家"
+      },
+      "en": "Merry Christmas!\nMiss being home with everyone around the table.\nStay warm, take it easy, and I'll see you soon.",
+      "zh": "圣诞快乐！\n有点想念大家坐在一桌吃饭的时候了。\n注意保暖，别太累，很快就能见面。"
+    },
+    {
+      "id": "family-2",
+      "category": "family",
+      "label": {
+        "en": "Simple & grateful",
+        "zh": "简短"
+      },
+      "en": "Thinking of you all today.\nThank you for always having my back, no matter what.\nWishing everyone a healthy, peaceful new year.",
+      "zh": "今天很想你们。\n不管什么时候，谢谢你们一直都在。\n祝家里人新的一年平平安安、身体健康。"
+    },
+    {
+      "id": "colleague-1",
+      "category": "colleague",
+      "label": {
+        "en": "Off the clock",
+        "zh": "轻松"
+      },
+      "en": "Merry Christmas!\nReally glad we got to work together this year.\nHope you get a real break away from your inbox.",
+      "zh": "圣诞快乐！\n今年一起共事很开心，多谢关照。\n这几天好好休息，少看工作消息。"
+    },
+    {
+      "id": "colleague-2",
+      "category": "colleague",
+      "label": {
+        "en": "Thank you",
+        "zh": "感谢"
+      },
+      "en": "Happy holidays!\nThanks for all your help and steady hands through the busy weeks.\nSee you fresh in the new year.",
+      "zh": "节日快乐！\n忙起来的时候多亏有你搭把手，真的帮了大忙。\n新年见，祝假期愉快。"
+    }
+  ]
+}
