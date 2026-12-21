@@ -651,8 +651,8 @@ button svg, label > svg, .brand svg { width: 20px; height: 20px; }
 /* The blessing steps aside while the tree is burst open. It stays painted on its own layer at
    a near-zero opacity: hiding it fully forced a 70-140 ms re-raster of the inked SVG on regather. */
 .everlight .letter-slot { transition: opacity .8s ease, translate .8s, visibility .8s; will-change: opacity; }
-/* A card the hand released after it finished writing fades out slowly. */
-.everlight[data-card-exit="slow"] .letter-slot { transition: opacity 1.8s ease, translate 1.8s, visibility 1.8s; }
+/* A card the hand releases fades out slowly, at once, even mid-writing. */
+.everlight[data-card-exit="slow"] .letter-slot { transition: opacity .9s ease, translate .9s ease, visibility .9s; }
 .everlight:is([data-phase="credit"], [data-phase="dissolve"], [data-phase="climb"]) .letter-slot { transition: none; }
 [data-view="studio"][data-shape="cloud"] .letter-slot { opacity: .002; pointer-events: none; }
 /* Studio: the 3D canvas spans the whole window behind the panel and letter, so bursts and

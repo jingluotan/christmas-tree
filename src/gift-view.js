@@ -1,6 +1,6 @@
 import { CameraSession } from './camera.js';
 import { HandTracking, PhotoSelection } from './gestures.js';
-import { CardRelease, cardAfter } from './card-policy.js';
+import { cardAfter } from './card-policy.js';
 import { createPhotoViewer } from './photo-viewer.js';
 import { backdrops, cleanCaption, giftData, inks, letterContent, palettes, t, tracks } from './gift-data.js';
 import { BUILD_MS, CLIMB_MS, CREDIT_MS, GiftScene } from './gift-scene.js';
@@ -317,7 +317,6 @@ export function mountGift(root, initial, assets, options = {}) {
   }
 
   let writingStart;
-  const cardRelease = new CardRelease();
   function updateLetter() {
     letter.update(letterContent(current), medians);
     if (writingStart === undefined) letter.finish();
@@ -639,18 +638,16 @@ export function mountGift(root, initial, assets, options = {}) {
     button.setAttribute('aria-expanded', String(root.dataset.card === 'shown'));
   }
 
-  // Curling the fingers, or a burst, while the card is still writing waits for the last character.
+  // Curling the fingers, or a burst, fades the card out at once, even mid-writing.
   function requestCardHide() {
     if (root.dataset.card !== 'shown') return;
-    if (cardRelease.request(writingStart !== undefined)) {
-      revealLetter(false);
-      diagnostics.event('card:hide');
-    } else diagnostics.event('card:hide-after-writing');
+    revealLetter(false);
+    root.dataset.cardExit = 'slow';
+    diagnostics.event('card:hide');
   }
 
   function revealLetter(shown) {
     if (showStart !== undefined) return;
-    cardRelease.cancel();
     if (shown) delete root.dataset.cardExit;
     root.dataset.card = cardAfter(root.dataset.card, shown ? 'show' : 'hide');
     if (shown && !reduced) {
@@ -704,7 +701,6 @@ export function mountGift(root, initial, assets, options = {}) {
     if (dock && !dock.hidden) el('dock-toggle').click();
     root.dataset.card = cardAfter(root.dataset.card, 'intro');
     writingStart = undefined;
-    cardRelease.cancel();
     letter.parkQuill();
     setShape('tree');
     scene?.resetView();
@@ -747,13 +743,7 @@ export function mountGift(root, initial, assets, options = {}) {
         writingStart = undefined;
         letter.finish();
         el('letter-scroll').scrollTop = 0;
-        cardRelease.written(now);
       }
-    }
-    if (cardRelease.due(now)) {
-      revealLetter(false);
-      root.dataset.cardExit = 'slow';
-      diagnostics.event('card:hide');
     }
     updatePresentation(now);
     cursorFrame(now, dt);
@@ -1063,7 +1053,6 @@ export function mountGift(root, initial, assets, options = {}) {
     root.dataset.view = active ? 'preview' : 'studio';
     root.dataset.card = cardAfter(root.dataset.card, active ? 'intro' : 'edit');
     writingStart = undefined;
-    cardRelease.cancel();
     if (!active) letter.finish();
     el('leave-preview').hidden = !active;
     updateSwipeHint();
