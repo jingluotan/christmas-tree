@@ -88,8 +88,7 @@ export const copy = {
   webgl: ['The tree needs WebGL 2. Your letter is still here.', '圣诞树需要 WebGL 2，仍可阅读贺卡。'],
   credit: ['Made by Jingluoyun', 'Jingluoyun 出品'],
   // Fixed brand line: no card field feeds it, and every gift and the studio show it.
-  brandCredit: ['Everlight by jingluoyun. Original work, all rights reserved. Non-commercial use only.',
-    'Everlight · 鲸落云 jingluoyun 原创作品，保留所有权利，仅限非商业用途。'],
+  brandCredit: ['Everlight by jingluoyun · AGPL-3.0', 'Everlight by jingluoyun · AGPL-3.0'],
   gestureHint: ['Tap {hand} to control with hand gestures', '点击 {hand} 开启手势控制'],
   back: ['Back to studio', '返回工作室'],
   licenses: ['Licences', '许可协议'],

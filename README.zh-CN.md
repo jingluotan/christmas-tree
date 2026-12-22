@@ -14,7 +14,7 @@
   <a href="https://github.com/jingluotan/christmas-tree/releases/download/v1.0.0/Everlight-Publisher-v1.0.0.zip">下载独立发布工具</a> &nbsp;·&nbsp;
   <a href="docs/media/everlight-demo.mp4">完整演示</a> &nbsp;·&nbsp;
   <a href="#发布手机链接">生成礼物链接</a> &nbsp;·&nbsp;
-  <a href="LICENSE">非商用许可</a>
+  <a href="LICENSE">AGPL-3.0 许可</a>
 </p>
 
 <p align="center"><a href="docs/media/everlight-demo.mp4"><img src="docs/media/everlight-demo.gif" width="860" alt="圣诞树亮起、贺卡书写、粒子散开、照片展开和爱心重组的演示"></a></p>
@@ -184,9 +184,11 @@ npm run preview
 
 ## 许可和品牌
 
-Everlight 由 [鲸落云设计 · jingluoyun](https://jingluoyun-design.github.io/) 原创，保留许可范围以外的所有权利。
+Everlight 由 [鲸落云设计 · jingluoyun](https://jingluoyun-design.github.io/) 原创，依照 [GNU Affero 通用公共许可证第 3 版（AGPL-3.0-only）](LICENSE) 开源，并附有 [NOTICE](NOTICE) 中的补充条款。
 
-- **仅限非商业使用。** 源码依照 [PolyForm Noncommercial License 1.0.0](LICENSE) 提供。商业用途需事先获得 jingluoyun 书面许可。
-- **品牌和 Logo**　jingluoyun、鲸落云的名称和标识不在上述许可范围内。衍生及再分发版本须保留页面原创署名和开场的品牌标题，不得冒充原作者。
-- **免责声明**　按许可文本原样提供，不作担保。具体条款以 [LICENSE](LICENSE) 为准。
+- **可以做什么**　免费使用、研究、修改和分享，也可以用于商业用途。
+- **必须做什么**　分发 Everlight 或其修改版，或把修改版作为网络服务提供给他人使用时，须以 AGPL-3.0 公开该版本的完整源码，并保留版权和许可声明。
+- **署名**　修改版须保留页面中的 “Everlight by jingluoyun” 署名和开场的 “Jingluoyun 出品” 标题（见 [NOTICE](NOTICE)，AGPL 第 7(b) 条）。
+- **品牌和 Logo**　jingluoyun、鲸落云的名称和标识不在许可范围内，不得用于你自己的产品品牌，也不得暗示获得认可（见 [NOTICE](NOTICE)，AGPL 第 7(e) 条）。
+- **免责声明**　按许可文本原样提供，不作任何担保。具体条款以 [LICENSE](LICENSE) 为准。
 - **第三方组件**　依赖库、字体、手势模型和音乐各自适用原有许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

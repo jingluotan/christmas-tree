@@ -7,7 +7,7 @@ test('the portable publisher contains both launchers, a blank host and just the 
   const zip = unzipSync(buildPublisher());
   const read = name => strFromU8(zip['Everlight-Publisher/' + name]);
   for (const name of ['Publisher.bat', 'Publisher.command', 'publisher.mjs', 'scripts/publish-gift.mjs',
-    'scripts/unpublish-gift.mjs', 'src/poster-tree.js', 'public/fonts/slide-xia-xing.ttf', 'LICENSE']) {
+    'scripts/unpublish-gift.mjs', 'src/poster-tree.js', 'public/fonts/slide-xia-xing.ttf', 'LICENSE', 'NOTICE']) {
     assert.ok(zip['Everlight-Publisher/' + name]?.length, name);
   }
   assert.ok(!Object.keys(zip).some(name => /\.gifts|gift-host\.json|\.env|node_modules|\.wrangler|\.zip$/i.test(name)));

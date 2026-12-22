@@ -1,6 +1,6 @@
 # Third-party notices
 
-Everlight is licensed under the PolyForm Noncommercial License 1.0.0 (see `LICENSE`). That license covers only Everlight's own code and assets. The components below keep their own licenses. Full license texts are in `public/licenses/` and `public/fonts/`, and every exported gift carries the applicable copies in its `licenses/` and `fonts/` folders.
+Everlight is licensed under the GNU Affero General Public License v3.0 only (see `LICENSE` and `NOTICE`). That license covers only Everlight's own code and assets. The components below keep their own licenses. Full license texts are in `public/licenses/` and `public/fonts/`, and every exported gift carries the applicable copies in its `licenses/` and `fonts/` folders.
 
 ## Shipped in the studio and in gifts
 

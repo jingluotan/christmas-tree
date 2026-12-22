@@ -6,7 +6,7 @@ import { zipSync } from 'fflate';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [
-  'LICENSE', 'THIRD_PARTY_NOTICES.md', 'gift-host.example.json',
+  'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'gift-host.example.json',
   'scripts/publish-gift.mjs', 'scripts/unpublish-gift.mjs',
   'scripts/publish/host-cloudflare.mjs', 'scripts/publish/host-cos.mjs',
   'scripts/publish/hosts.mjs', 'scripts/publish/package-gift.mjs',

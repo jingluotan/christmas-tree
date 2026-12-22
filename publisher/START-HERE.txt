@@ -27,4 +27,4 @@ Manual setup with Node.js 22.12+ and npm in this folder
   node publisher.mjs
 
 https://github.com/jingluotan/christmas-tree
-Noncommercial use under LICENSE. The jingluoyun name and logo are reserved.
+Licensed under AGPL-3.0 (see LICENSE and NOTICE). The jingluoyun name and logo are not licensed.

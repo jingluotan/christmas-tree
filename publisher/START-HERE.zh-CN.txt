@@ -21,4 +21,4 @@ Everlight 礼物发布工具     v1.0.0     鲸落云设计
   node publisher.mjs
 
 https://github.com/jingluotan/christmas-tree
-非商业使用，详见 LICENSE。鲸落云品牌名称及标识保留所有权利。
+依照 AGPL-3.0 开源，详见 LICENSE 和 NOTICE。鲸落云名称及标识不在许可范围内。

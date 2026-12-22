@@ -14,7 +14,7 @@
   <a href="https://github.com/jingluotan/christmas-tree/releases/download/v1.0.0/Everlight-Publisher-v1.0.0.zip">Download Publisher</a> &nbsp;·&nbsp;
   <a href="docs/media/everlight-demo.mp4">Watch the demo</a> &nbsp;·&nbsp;
   <a href="#publish-a-phone-link">Share a gift</a> &nbsp;·&nbsp;
-  <a href="LICENSE">Noncommercial license</a>
+  <a href="LICENSE">AGPL-3.0 license</a>
 </p>
 
 <p align="center"><a href="docs/media/everlight-demo.mp4"><img src="docs/media/everlight-demo.gif" width="860" alt="Everlight growing into a tree, writing a card, revealing a photo and forming a heart"></a></p>
@@ -182,9 +182,11 @@ Open the preview URL printed by Vite. The production build uses `/everlight/` as
 
 ## License and brand
 
-Everlight is an original work by **jingluoyun** (<https://jingluoyun-design.github.io/>). All rights are reserved beyond the license below.
+Everlight is an original work by **jingluoyun** (<https://jingluoyun-design.github.io/>), released under the **GNU Affero General Public License v3.0 only** ([LICENSE](LICENSE)), with the additional terms in [NOTICE](NOTICE).
 
-- **License:** source-available under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE)). **Non-commercial use only.** Any commercial use or commercial licensing requires written permission from jingluoyun.
-- **Brand and logo:** the **jingluoyun** / **鲸落云** name and logo are trademarks of jingluoyun and are **not** licensed under `LICENSE`. Forks and redistributions must keep the credit line `"Everlight by jingluoyun. Original work, all rights reserved. Non-commercial use only."` and the opening `"Made by Jingluoyun"` title, and must not present the work as their own.
+- **What you may do:** use, study, modify and share Everlight, including for commercial purposes.
+- **What you must do:** if you distribute Everlight or a modified version, or run a modified version as a network service that other people use, you must publish the complete source code of your version under AGPL-3.0 and keep the copyright and licence notices.
+- **Attribution:** modified versions must keep the in-app credit `"Everlight by jingluoyun"` and the opening `"Made by Jingluoyun"` title ([NOTICE](NOTICE), AGPL section 7(b)).
+- **Brand and logo:** the **jingluoyun** / **鲸落云** name and logo are **not** licensed. You may not use them to brand your own product or suggest endorsement ([NOTICE](NOTICE), AGPL section 7(e)).
 - **No warranty:** the software is provided as is, without warranty or liability, as stated in [LICENSE](LICENSE).
 - **Third-party components:** third-party libraries, fonts, hand model, and music keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
