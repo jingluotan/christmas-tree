@@ -65,7 +65,7 @@ export const copy = {
   stop: ['Stop camera', '关闭摄像头'],
   starting: ['Starting camera…', '正在启动摄像头…'],
   ready: ['Hand gestures active', '手势控制已开启'],
-  cameraFile: ['For hand gestures, open the tree launcher (Everlight.exe or Everlight.app) in the extracted folder. You can use your mouse here.', '要使用手势，请打开解压文件夹中的圣诞树启动器（Everlight.exe 或 Everlight.app）。当前页面可使用鼠标。'],
+  cameraFile: ['For hand gestures, extract the entire ZIP and open Everlight.exe or Everlight.app. Mouse and touch still work here.', '要使用手势，请完整解压 ZIP，再打开 Everlight.exe 或 Everlight.app。当前页面仍可使用鼠标和触屏操作。'],
   cameraDenied: ['Camera blocked. Allow access in browser and system settings, then tap the hand to retry.', '摄像头权限被拒绝。请在浏览器和系统设置中允许访问，再点手形按钮重试。'],
   cameraPhoneError: ['Gestures unavailable. Open this link in Safari or Chrome and tap the hand to retry. Touch still works.', '手势暂不可用。请用 Safari 或 Chrome 打开链接，点手形按钮重试。仍可触摸操作。'],
   cameraUnavailable: ['The camera could not open. Check that it is connected and free, or keep using your mouse.', '无法打开摄像头。请检查是否已连接或被占用，也可以继续使用鼠标。'],

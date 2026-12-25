@@ -13,6 +13,9 @@ export class CameraSession {
   }
 
   async start() {
+    // Direct files need the local launcher. Never ask for permission or fetch
+    // a model from a file URL, even if a caller bypasses the camera dialog.
+    if (window.location?.protocol === 'file:') return this.fail('cameraFile');
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return this.fail('cameraUnsupported');
     const video = this.video;
     // Set both the properties and attributes before assigning the stream on WebKit.
@@ -65,8 +68,7 @@ export class CameraSession {
       for (const model of models) this.attempts.push({ thread: 'worker', model });
     }
     for (const model of models) this.attempts.push({ thread: 'main', model });
-    if (location.protocol !== 'file:') return this.loadModel();
-    this.nextBackend();
+    return this.loadModel();
   }
 
   // All backends need the same task. A slow download should not trigger
@@ -74,7 +76,7 @@ export class CameraSession {
   async loadModel(retry = 0) {
     if (this.closed) return;
     const controller = this.download = new AbortController();
-    this.timer = setTimeout(() => controller.abort(), 30000);
+    const timeout = setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch(this.source.models[0].model, {
         mode: 'same-origin', signal: controller.signal, cache: retry ? 'reload' : 'default',
@@ -86,13 +88,13 @@ export class CameraSession {
       this.modelFile = file;
     } catch {
       if (this.closed) return;
-      clearTimeout(this.timer);
       if (retry >= 2) return this.fail('cameraModelError');
       const delay = 800 * 2 ** retry;
       log(`model download ${controller.signal.aborted ? 'timeout' : 'failed'}, retry in ${delay} ms`);
       this.timer = setTimeout(() => this.loadModel(retry + 1), delay);
       return;
     } finally {
+      clearTimeout(timeout);
       this.download = undefined;
     }
     this.nextBackend();

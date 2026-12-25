@@ -13,6 +13,18 @@ test('web camera messages offer alternatives without launcher or archive instruc
   }
 });
 
+test('direct file gifts offer offline launcher steps before camera or network access', async t => {
+  globalThis.window = { location: { protocol: 'file:' }, isSecureContext: false };
+  t.after(() => { delete globalThis.window; });
+  const states = [];
+  const camera = new CameraSession({}, null, state => states.push(state));
+  await camera.start();
+  assert.deepEqual(states, ['cameraFile']);
+  for (const language of ['zh', 'en']) {
+    assert.match(translate(language, states[0]), /ZIP.*Everlight\.exe.*Everlight\.app/);
+  }
+});
+
 function modelSession(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const states = [];
@@ -25,9 +37,10 @@ function modelSession(t) {
 
 test('the shared model download backs off, retries only the missing file and releases it on stop', async t => {
   const { camera } = modelSession(t);
-  let requests = 0;
-  t.mock.method(globalThis, 'fetch', async () => {
+  let requests = 0, signal;
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
     requests++;
+    signal = options.signal;
     if (requests === 1) return new Response(null, { status: 503 });
     return new Response('ok');
   });
@@ -40,6 +53,8 @@ test('the shared model download backs off, retries only the missing file and rel
   await new Promise(setImmediate);
   assert.equal(requests, 2);
   assert.equal(loaded.size, 2);
+  t.mock.timers.tick(30000);
+  assert.equal(signal.aborted, false);
   camera.stop();
   assert.equal(camera.modelFile, undefined);
 });
