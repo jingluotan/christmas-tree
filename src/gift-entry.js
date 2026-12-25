@@ -9,7 +9,7 @@ const medians = window.everlightStrokeMedians;
 delete window.everlightStrokeMedians;
 const root = document.getElementById('app');
 
-if (payload?.card && payload.folderPaths && medians && document.getElementById('gift-css').sheet &&
+if (payload?.card && payload.folderPaths && medians && document.querySelector('#gift-css:not([data-failed])')?.sheet &&
     Object.values(fontPaths).every((path) => payload.fonts?.[path])) {
   const assets = folderAssets(payload.fonts, payload.folderPaths);
   const card = giftData(payload.card);

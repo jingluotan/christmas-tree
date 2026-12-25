@@ -48,6 +48,9 @@ export class CameraSession {
     }
     if (this.closed) return;
     log('video playing');
+    clearTimeout(this.timer);
+    // Bound the whole startup, including asset resolution and backend fallbacks.
+    this.setupDeadline = setTimeout(() => this.fail('cameraModelError'), 65000);
     this.backend = 'assets';
     try {
       this.source = await this.resolveSource();
@@ -62,6 +65,36 @@ export class CameraSession {
       for (const model of models) this.attempts.push({ thread: 'worker', model });
     }
     for (const model of models) this.attempts.push({ thread: 'main', model });
+    if (location.protocol !== 'file:') return this.loadModel();
+    this.nextBackend();
+  }
+
+  // All backends need the same task. A slow download should not trigger
+  // another WASM download or be mistaken for a SIMD compatibility failure.
+  async loadModel(retry = 0) {
+    if (this.closed) return;
+    const controller = this.download = new AbortController();
+    this.timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(this.source.models[0].model, {
+        mode: 'same-origin', signal: controller.signal, cache: retry ? 'reload' : 'default',
+      });
+      if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error('Missing model');
+      const file = await response.blob();
+      if (!file.size) throw new Error('Empty model');
+      if (this.closed) return;
+      this.modelFile = file;
+    } catch {
+      if (this.closed) return;
+      clearTimeout(this.timer);
+      if (retry >= 2) return this.fail('cameraModelError');
+      const delay = 800 * 2 ** retry;
+      log(`model download ${controller.signal.aborted ? 'timeout' : 'failed'}, retry in ${delay} ms`);
+      this.timer = setTimeout(() => this.loadModel(retry + 1), delay);
+      return;
+    } finally {
+      this.download = undefined;
+    }
     this.nextBackend();
   }
 
@@ -92,16 +125,28 @@ export class CameraSession {
       this.onReset?.();
     }
     const attempt = this.attempts.shift();
-    if (!attempt) return this.fail('cameraModelError');
-    const { thread, model } = attempt;
+    if (!attempt) return this.fail(this.modelFile ? 'cameraModelError' : 'cameraUnavailable');
+    const { thread } = attempt;
+    const model = { ...attempt.model, modelFile: this.modelFile };
     const generation = this.generation;
     const active = () => this.generation === generation;
-    const retry = (why) => { if (active()) void this.nextBackend(why); };
+    const retry = (why) => {
+      if (!active()) return;
+      // Give the preferred loader/WASM pair a second chance before switching
+      // runtimes. Keep inference recovery immediate once loading has finished.
+      if (!this.modelFile || this.retriedLoader) return void this.nextBackend(why);
+      this.retriedLoader = true;
+      this.releaseBackend();
+      this.attempts.unshift(attempt);
+      this.timer = setTimeout(() => this.nextBackend(why), 800);
+    };
     const name = `${thread}/${model.simd ? 'SIMD' : 'nosimd'}`;
     this.backend = 'loading ' + name;
-    this.timer = setTimeout(() => retry('model timeout'), thread === 'worker' ? 12000 : 20000);
+    this.timer = setTimeout(() => retry('model timeout'), 25000);
     const ready = () => {
       clearTimeout(this.timer);
+      clearTimeout(this.setupDeadline);
+      this.modelFile = model.modelFile = undefined;
       this.backend = name;
       log(`model ready ${name}`);
       this.startFrames();
@@ -258,6 +303,9 @@ export class CameraSession {
   stop() {
     if (this.closed) return;
     this.closed = true;
+    clearTimeout(this.setupDeadline);
+    this.download?.abort();
+    this.modelFile = undefined;
     this.releaseBackend();
     this.track?.removeEventListener('ended', this.ended);
     stopTracks(this.stream);

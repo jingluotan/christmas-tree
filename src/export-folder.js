@@ -1,5 +1,6 @@
 import { strToU8, unzipSync, zip } from 'fflate';
 import QRCode from 'qrcode';
+import { indexPage } from './gift-page.js';
 import { subsetFont } from './font-subset.js';
 import { fontPaths, licensePaths, visionPaths } from './assets.js';
 import { backdrops, cleanCaption, copy, giftData, letterContent, tracks } from './gift-data.js';
@@ -35,50 +36,6 @@ export function audioExtension(file) {
 function jsData(global, object) {
   const data = JSON.stringify(object).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
   return `window.${global} = ${data};\n`;
-}
-
-function indexPage(language) {
-  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  const notice = {
-    en: '<p lang="en">Extract the entire ZIP first. Open the extracted Everlight folder and keep all its files together.</p>',
-    zh: '<p lang="zh-CN">请先完整解压 ZIP 压缩包。打开解压后的 Everlight 文件夹，并将所有文件放在一起。</p>',
-  };
-  return `<!doctype html>
-<html lang="${language === 'zh' ? 'zh-CN' : 'en'}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'nonce-${nonce}' 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data:; font-src blob:; media-src 'self' file: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Everlight</title>
-  <link rel="icon" href="./art/favicon.svg" type="image/svg+xml">
-  <link id="gift-css" rel="stylesheet" href="./assets/gift.css">
-  <script defer src="./assets/card-data.js"></script>
-  <script defer src="./assets/stroke-data.js"></script>
-  <script defer src="./assets/runtime.js"></script>
-</head>
-<body style="background:#1e1421;color:#fae6ce">
-  <main id="extract-notice" hidden style="max-width:34rem;margin:15vh auto;padding:2rem;font:1.1rem/1.6 system-ui,sans-serif">
-    <h1>Everlight</h1>
-    ${notice[language]}${notice[language === 'zh' ? 'en' : 'zh']}
-  </main>
-  <div id="app"></div>
-  <script nonce="${nonce}">
-    const extractNotice = document.getElementById('extract-notice');
-    const showExtractNotice = () => {
-      extractNotice.hidden = false;
-      document.getElementById('app').hidden = true;
-    };
-    addEventListener('everlight:incomplete', showExtractNotice);
-    addEventListener('DOMContentLoaded', () => {
-      if (!document.getElementById('app').hasAttribute('data-gift-ready')) showExtractNotice();
-    }, { once: true });
-  </script>
-  <noscript>Extract the entire ZIP and enable JavaScript to open Everlight. 请完整解压 ZIP 压缩包，并启用 JavaScript。</noscript>
-</body>
-</html>
-`;
 }
 
 function base64(blob) {

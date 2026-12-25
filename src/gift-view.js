@@ -554,7 +554,7 @@ export function mountGift(root, initial, assets, options = {}) {
     }
     stopCamera(state);
     el('gesture-preview').hidden = false;
-    const error = phoneViewer && state !== 'cameraDenied' ? 'cameraPhoneError' : state;
+    const error = phoneViewer && state === 'cameraUnavailable' ? 'cameraPhoneError' : state;
     el('gesture-status').textContent = tr(error);
     root.dataset.camera = 'error';
     if (wechat) showWeChatGuide(true);
